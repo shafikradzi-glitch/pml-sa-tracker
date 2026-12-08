@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>User Manual · Deliverables Track &amp; Monitor</title>
+<meta name="claude:search" content="Illustrated user manual for a phone app that tracks systems assurance deliverables on a rail project. It explains in plain language how to install the app, read each deliverable card, search and filter, update status and dates, read the summary, and export or back up data. Annotated screenshots with numbered call-outs.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071e36">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly site handbook, plain words, one task per section.
+   IDEA: the printed quick-start guide that ships in the box with a device: big numbered pictures, short steps beside them.
+   PICTURE: the app's own screens, with orange numbered call-outs that match the numbered lists.
+   COLOUR and TYPE: same as the app: logo navy band, white pages, sky blue for links, orange for call-outs. Outfit headings, Inter text.
+   LAYOUT: phone screenshot left, numbered explanation right; stacks on phones; prints one section per page. */
+:root{color-scheme:light;--bg:#fff;--ink:#10223a;--mut:#56677c;--line:#dde5ee;--sky:#2b8fcf;--org:#ff7a1a;--band:#071e36;--soft:#f3f7fb}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;margin:0}
+a{color:var(--sky)}
+.band{background:var(--band);color:#fff;padding:28px max(5vw,16px) 30px}
+.wrap{max-width:1040px;margin:0 auto}
+.hero{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.hero img{width:120px;border-radius:14px;flex:none}
+.hero h1{font-size:clamp(30px,6vw,48px);font-weight:700;text-wrap:balance}
+.hero p{margin:8px 0 0;color:#b9d0e6;max-width:60ch}
+.open{display:inline-flex;align-items:center;gap:8px;margin-top:14px;background:var(--org);color:#fff;text-decoration:none;font-weight:600;border-radius:12px;padding:0 18px;height:46px}
+.toc{position:sticky;top:0;z-index:3;background:#fff;border-bottom:1px solid var(--line)}
+.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);scrollbar-width:thin}
+.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:8px 12px;border-radius:20px;background:var(--soft);white-space:nowrap}
+main{padding:0 max(5vw,16px) 60px}
+section{padding:44px 0 8px;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+.num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--band);color:#fff;font:700 16px Outfit,sans-serif;margin-right:10px;vertical-align:3px}
+h2{font-size:clamp(26px,4vw,34px);margin-bottom:10px}
+h3{font-size:20px;margin:26px 0 8px}
+.lead{font-size:18px;color:var(--mut);max-width:65ch;margin:0 0 18px}
+p,li{max-width:70ch}
+.pair{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:start;margin:18px 0}
+.pair.wide{grid-template-columns:minmax(0,420px) minmax(0,1fr)}
+.shot{margin:0}
+.shot img{width:100%;height:auto;display:block;border-radius:18px;border:1px solid var(--line);box-shadow:0 10px 30px rgba(7,30,54,.12)}
+.shot figcaption{font-size:13px;color:var(--mut);margin-top:8px}
+ol.call{list-style:none;padding:0;margin:0;counter-reset:c}
+ol.call li{counter-increment:c;position:relative;padding:8px 0 8px 44px;border-bottom:1px dashed var(--line)}
+ol.call li:last-child{border-bottom:0}
+ol.call li::before{content:counter(c);position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:50%;background:var(--org);color:#fff;font:700 14px/28px Inter,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--org)}
+ol.call li>b:first-child{display:block}
+ol.steps{padding-left:0;list-style:none;counter-reset:s;margin:10px 0}
+ol.steps li{counter-increment:s;position:relative;padding:6px 0 6px 40px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:6px;width:28px;height:28px;border-radius:8px;background:var(--soft);border:1px solid var(--line);font:700 14px/26px Inter,sans-serif;text-align:center}
+.note{background:#fff6ee;border-left:5px solid var(--org);border-radius:10px;padding:14px 16px;margin:18px 0;max-width:75ch}
+.tip{background:var(--soft);border-left:5px solid var(--sky);border-radius:10px;padding:14px 16px;margin:18px 0;max-width:75ch}
+.note>b:first-child,.tip>b:first-child{display:block;margin-bottom:2px}
+.faq{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0;max-width:80ch}
+.faq h3{font:600 16.5px/1.4 Inter,sans-serif;margin:0 0 4px}.faq p{margin:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:16px 0}
+.card{border:1px solid var(--line);border-radius:16px;padding:18px;background:#fff}
+.card h3{margin-top:0;display:flex;gap:10px;align-items:center}
+.ico{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 6px;border-radius:8px;border:1px solid var(--line);background:var(--soft);font-weight:700;font-size:15px;vertical-align:middle}
+.ico svg{width:18px;height:18px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft);font-weight:600}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+.code{display:inline-block;font-weight:700;color:var(--sky);min-width:2.2em}
+.line{display:flex;align-items:flex-start;gap:0;margin:14px 0 4px;max-width:460px}
+.line div{flex:1;text-align:center;font-size:12px;color:var(--mut);position:relative}
+.line div::before{content:"";position:absolute;top:8px;left:-50%;right:50%;height:3px;background:#dde5ee;z-index:0}
+.line div:first-child::before{display:none}
+.line i{position:relative;z-index:1;display:block;margin:0 auto 4px;width:19px;height:19px;border-radius:50%;border:3px solid #dde5ee;background:#fff}
+.line .f i{background:#4fb3e8;border-color:#4fb3e8}.line .r i{border-color:#4fb3e8}
+.line .f,.line .r{color:var(--ink);font-weight:600}
+.qr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.qr div{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--soft)}
+.qr b{display:block;font-family:Outfit,sans-serif;font-size:17px;margin-bottom:4px}
+details{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0;max-width:80ch}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+footer{color:var(--mut);font-size:13px;padding:24px max(5vw,16px);border-top:1px solid var(--line)}
+@media(max-width:760px){.pair,.pair.wide{grid-template-columns:minmax(0,1fr)}.shot{max-width:380px;margin:0 auto}.grid2,.qr{grid-template-columns:minmax(0,1fr)}table{font-size:14px}}
+@media print{
+  @page{size:A4;margin:14mm}
+  body{font-size:11pt}
+  .toc,.open{display:none}
+  .band{padding:18px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  section{padding-top:8mm;border:0}
+  section#home,section#update,section#data{break-before:page}
+  h2,h3,.lead{break-after:avoid}
+  .pair{grid-template-columns:62mm minmax(0,1fr);gap:8mm}
+  .pair.wide{grid-template-columns:78mm minmax(0,1fr)}
+  .shot img{box-shadow:none;max-height:165mm;width:auto;max-width:100%}
+  .card,table,.faq,.note,.tip,figure,ol.steps li,ol.call li{break-inside:avoid}
+  .shot img{max-height:150mm}
+  ol.call li::before,.num,.dot,.line i,th,.note,.tip,.qr div{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap hero">
+  <img src="icons/logo.png" alt="System Assurance Unit logo">
+  <div>
+    <h1>Deliverables Track &amp; Monitor<br>User Manual</h1>
+    <p>A step-by-step guide for the System Assurance team: how to install the app, find a deliverable, record its progress, and share the results. No technical knowledge needed.</p>
+    <a class="open" href="./">Open the app</a>
+  </div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="wrap">
+  <a href="#intro">1 What it is</a><a href="#install">2 Install</a><a href="#home">3 Main screen</a><a href="#card">4 Reading a card</a><a href="#find">5 Finding things</a><a href="#update">6 Updating</a><a href="#summary">7 Summary</a><a href="#key">8 Key</a><a href="#data">9 Export and backup</a><a href="#computer">10 On a computer</a><a href="#faq">11 Problems</a><a href="#quick">12 Quick card</a>
+</div></nav>
+
+<main><div class="wrap">
+
+<section id="intro">
+  <h2><span class="num">1</span>What this app is</h2>
+  <p class="lead">Deliverables Track &amp; Monitor is a checklist of every Systems Assurance document the PML contracts ask for, kept on your phone, so you can see at a glance what is done, what is late and what is next.</p>
+  <div class="qr">
+    <div><b>266 deliverables</b>Every plan, report, record and certificate named in the General and Particular Specifications for packages CMC1 and STC.</div>
+    <div><b>Your progress</b>For each one you record a status, dates, document reference, owner and notes.</div>
+    <div><b>Works anywhere</b>Install it like a normal app. It keeps working with no signal, on site or underground.</div>
+  </div>
+  <div class="note"><b>Important: your updates stay on your own device</b>Anything you type is saved only on the phone or computer you typed it on. Other people do not see your changes, and your laptop does not see your phone's changes. To share or move your updates, use <a href="#data">Export</a> or <a href="#data">Back up and Restore</a>.</div>
+  <p>In the pictures in this manual, a few deliverables already have example statuses and names so you can see what a working list looks like. Your own list starts with everything at "Not started".</p>
+</section>
+
+<section id="install">
+  <h2><span class="num">2</span>Open and install the app</h2>
+  <p class="lead">The app lives at one web address. Open it once, then add it to your home screen so it opens like any other app.</p>
+  <p>Web address: <a href="https://shafikradzi-glitch.github.io/pml-sa-tracker/"><b>shafikradzi-glitch.github.io/pml-sa-tracker</b></a></p>
+  <div class="grid2">
+    <div class="card">
+      <h3><span class="ico">A</span>Android phone (Chrome)</h3>
+      <ol class="steps">
+        <li>Open the web address above in <b>Chrome</b>.</li>
+        <li>Tap the <b>Install</b> button at the top right of the app. If you don't see it, tap Chrome's menu <span class="ico">⋮</span> then <b>Add to Home screen</b> or <b>Install app</b>.</li>
+        <li>Tap <b>Install</b> to confirm.</li>
+        <li>The app icon (the infinity sign with a tick) appears on your home screen. Open it from there from now on.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></svg></span>iPhone or iPad (Safari)</h3>
+      <ol class="steps">
+        <li>Open the web address above in <b>Safari</b>. Other browsers on iPhone may not offer this.</li>
+        <li>Tap the <b>Share</b> button <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></svg></span> at the bottom of the screen.</li>
+        <li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+        <li>Open the app from its new home-screen icon.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="tip"><b>Laptop or desktop</b>Open the same address in Chrome or Edge. You can use it straight away in the browser, or click the small install icon at the right of the address bar to get it as a window of its own.</div>
+  <div class="tip"><b>Offline</b>After you have opened it once with internet, it keeps working with no connection. A small orange <b>Offline</b> tag appears next to the title while you have no signal. Your updates are still saved.</div>
+</section>
+
+<section id="home">
+  <h2><span class="num">3</span>The main screen</h2>
+  <p class="lead">Everything starts here. The top half tells you how the whole list is doing; the bottom half is the list itself.</p>
+  <div class="pair">
+    <figure class="shot"><img src="manual/img/01-home.png" alt="Main screen with numbered call-outs" loading="lazy"><figcaption>The main screen on a phone.</figcaption></figure>
+    <ol class="call">
+      <li><b>Title and logo</b>Shows which packages and documents the list covers.</li>
+      <li><b>Menu</b>Export to Excel, back up, restore, the key, and this manual.</li>
+      <li><b>Headline numbers</b>How many deliverables there are, how many are still open (not yet accepted or not applicable), the share accepted, and how many are <span style="color:var(--org);font-weight:600">overdue</span>.</li>
+      <li><b>Progress bar</b>One long bar split by colour. The more green, the more is accepted.</li>
+      <li><b>Status colours with counts</b>How many deliverables are in each status. Tap any one, for example "Comments to address", to show only those. Tap it again to show all.</li>
+      <li><b>Package buttons</b>Show all packages, or only CMC1, or only STC. The numbers above change to match.</li>
+      <li><b>Search box</b>Type any word: a document name, ID, clause, reference or note.</li>
+      <li><b>Key</b>Explains every code and short form used in the app.</li>
+      <li><b>Filters</b>Narrow the list by status, document, design stage, type and more. A small orange number shows how many filters are on.</li>
+      <li><b>Deliverables and Summary tabs</b>Switch between the list and the progress summary.</li>
+      <li><b>Sort</b>Order the list by ID, by planned date (soonest first), by most recently updated, or by status.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="card">
+  <h2><span class="num">4</span>Reading a deliverable card</h2>
+  <p class="lead">Each deliverable is one card. Here is what each part tells you.</p>
+  <div class="pair wide">
+    <figure class="shot"><img src="manual/img/02-card.png" alt="One deliverable card with numbered call-outs" loading="lazy"></figure>
+    <ol class="call">
+      <li><b>ID</b>Its number in the register (DL-001 to DL-266). Quote this when you talk about it.</li>
+      <li><b>Package</b>Which contract it belongs to: CMC1 (blue) or STC (orange). The word after it is the type, such as Plan, Report or Record.</li>
+      <li><b>Name</b>What the document is.</li>
+      <li><b>Where it comes from</b>The specification and clause numbers that ask for it.</li>
+      <li><b>Stage line</b>The project's seven design stages, like stops on a train line. It shows at which stages this document must be handed in. See below.</li>
+      <li><b>Status</b>Where it is now, with its colour.</li>
+      <li><b>Date</b>Its planned hand-in date, once you set one.</li>
+    </ol>
+  </div>
+  <h3>How to read the stage line</h3>
+  <p>Read it left to right, like a train line from the start of design to the end of the defects period:</p>
+  <div class="line" aria-hidden="true"><div><i></i>Concept</div><div class="f"><i></i>PD</div><div class="r"><i></i>PFD</div><div class="r"><i></i>FD</div><div><i></i>IFC</div><div class="r"><i></i>C/T&amp;C</div><div><i></i>DLP</div></div>
+  <table>
+    <tr><th>What you see</th><th>What it means</th></tr>
+    <tr><td><span class="dot" style="background:#4fb3e8"></span><b>Filled blue stop</b></td><td>The <b>first</b> version is due at this stage (code O), or it is handed in only when asked (code OD).</td></tr>
+    <tr><td><span class="dot" style="border:3px solid #4fb3e8;background:#fff"></span><b>Blue ring</b></td><td>An <b>updated</b> version is due at this stage (code U).</td></tr>
+    <tr><td><span class="dot" style="border:3px solid #dde5ee;background:#fff"></span><b>Grey stop</b></td><td>Nothing is due at this stage.</td></tr>
+  </table>
+  <p>In the example above, the first version is due at Preliminary Design, with updates at Pre-Final Design, Final Design and Construction / Testing &amp; Commissioning.</p>
+  <h3>When something is late</h3>
+  <div class="pair wide">
+    <figure class="shot"><img src="manual/img/03-overdue.png" alt="A card showing an overdue date in orange" loading="lazy"></figure>
+    <div><p>If the planned date has passed and the deliverable is not yet submitted, under review, accepted or marked not applicable, the date turns <b style="color:var(--org)">orange</b> and says <b>Overdue</b>. It is also counted in the Overdue number at the top.</p>
+    <p>To see only late items: open <b>Filters</b> and tick <b>Overdue only</b>.</p></div>
+  </div>
+</section>
+
+<section id="find">
+  <h2><span class="num">5</span>Finding a deliverable</h2>
+  <p class="lead">There are four ways to narrow 266 items down to the few you need. You can combine them.</p>
+  <h3>Search</h3>
+  <div class="pair">
+    <figure class="shot"><img src="manual/img/04-search.png" alt="Searching for SIL report" loading="lazy"></figure>
+    <ol class="call">
+      <li><b>Type a few words</b>The list updates as you type. Every word must match somewhere, so "SIL report" finds reports that mention SIL. You can search by name, ID (DL-039), clause (G17.3.19), document reference, owner or your own notes.</li>
+      <li><b>How many match</b>Shows how many of the 266 are on screen. Tap the <b>×</b> in the box to clear the search.</li>
+    </ol>
+  </div>
+  <h3>Package buttons and status colours</h3>
+  <div class="pair">
+    <figure class="shot"><img src="manual/img/12-package.png" alt="STC package selected" loading="lazy"></figure>
+    <ol class="call">
+      <li><b>Pick a package</b>Tap <b>STC</b> or <b>CMC1</b> to see only that contract. Tap <b>All packages</b> to go back.</li>
+      <li><b>Numbers follow</b>The headline numbers and progress bar now describe only that package.</li>
+    </ol>
+  </div>
+  <p>You can also tap any status in the colour list (for example <b>Under review</b>) to show only deliverables in that status.</p>
+  <h3>Filters</h3>
+  <div class="pair">
+    <figure class="shot"><img src="manual/img/05-filters.png" alt="Filters panel with numbered call-outs" loading="lazy"></figure>
+    <ol class="call">
+      <li><b>Status</b>Only deliverables in one status.</li>
+      <li><b>Source document</b>Only those from one specification, for example GS G22 Cybersecurity.</li>
+      <li><b>Due at stage</b>Only those due at one design stage. Useful before a stage gate: "What do we owe at Final Design?"</li>
+      <li><b>Type</b>Plans, reports, records, certificates and so on.</li>
+      <li><b>Prepared by</b>Who writes it: Contractor, SAM, ISA, etc.</li>
+      <li><b>Overdue only</b>Only late items.</li>
+      <li><b>Only ones I have updated</b>Hides everything you have not touched yet.</li>
+      <li><b>Show results</b>Applies your choices and closes the panel.</li>
+      <li><b>Reset</b>Clears all filters and the search.</li>
+    </ol>
+  </div>
+  <div class="tip"><b>Can't find something?</b>If the list says "No deliverables match", a filter or package button is probably still on. Tap <b>Clear filters</b> on that message, or <b>Filters → Reset</b>, and choose <b>All packages</b>.</div>
+</section>
+
+<section id="update">
+  <h2><span class="num">6</span>Updating a deliverable</h2>
+  <p class="lead">Tap any card to open its page. The top half is the information from the specification. The bottom half is where you record progress.</p>
+  <h3>The information part</h3>
+  <div class="pair">
+    <figure class="shot"><img src="manual/img/06-detail-top.png" alt="Deliverable page, information part" loading="lazy"></figure>
+    <ol class="call">
+      <li><b>Name</b>The full name of the deliverable.</li>
+      <li><b>Close</b>Goes back to the list without saving. You can also tap outside the panel.</li>
+      <li><b>Stage boxes</b>The seven stages with the code for each: <b>O</b> first submission, <b>U</b> update, <b>OD</b> on demand, <b>–</b> nothing due.</li>
+      <li><b>What the codes mean</b>A reminder of the codes and stage names, right under the boxes.</li>
+      <li><b>From the specification</b>Source document, clause, when it is due or what triggers it, how often it must be updated, who prepares it, who accepts it, and any notes or gaps found in the spec.</li>
+      <li><b>Short forms on this item</b>Tap to list every abbreviation used on this deliverable with its meaning, such as ER, SAM, RAM.</li>
+    </ol>
+  </div>
+  <h3>The part you fill in</h3>
+  <div class="pair">
+    <figure class="shot"><img src="manual/img/07-detail-form.png" alt="Deliverable page, form to fill in" loading="lazy"></figure>
+    <ol class="call">
+      <li><b>Status</b>Pick where it is now. See the table below for which one to choose.</li>
+      <li><b>Planned submission</b>The date you plan to hand it in. This is what makes "overdue" work.</li>
+      <li><b>Actual submission</b>The date it was really handed in. Filled in for you with today's date if you choose "Submitted" and leave it empty.</li>
+      <li><b>Accepted on</b>The date the Employer / ER accepted it. Filled in for you with today's date if you choose "Accepted" and leave it empty.</li>
+      <li><b>Revision</b>For example Rev 00, Rev 01.</li>
+      <li><b>Submission / document ref</b>The document number, for example PML-SRSC-CMC1-…</li>
+      <li><b>Action owner</b>The person responsible for the next step.</li>
+      <li><b>My notes</b>Anything useful: comments received, next steps, meeting outcomes.</li>
+      <li><b>Save</b>Saves your changes. You must tap this.</li>
+      <li><b>Cancel</b>Closes without saving.</li>
+      <li><b>Clear my updates</b>Removes everything you entered for this one deliverable. It only appears once you have saved something.</li>
+    </ol>
+  </div>
+  <h3>Which status should I choose?</h3>
+  <table>
+    <tr><th>Status</th><th>Choose it when…</th></tr>
+    <tr><td><span class="dot" style="background:#9aa8b8"></span>Not started</td><td>No work has begun. Every deliverable starts here.</td></tr>
+    <tr><td><span class="dot" style="background:#4fb3e8"></span>In preparation</td><td>Someone is writing or collecting it.</td></tr>
+    <tr><td><span class="dot" style="background:#2a6fdb"></span>Submitted</td><td>It has been handed in to the ER / Employer and you are waiting.</td></tr>
+    <tr><td><span class="dot" style="background:#8a63d2"></span>Under review</td><td>The ER / Employer has confirmed they are reviewing it.</td></tr>
+    <tr><td><span class="dot" style="background:#ff7a1a"></span>Comments to address</td><td>It came back with comments that need a reply or a new revision.</td></tr>
+    <tr><td><span class="dot" style="background:#2e9e5b"></span>Accepted</td><td>It has been formally accepted or approved.</td></tr>
+    <tr><td><span class="dot" style="background:#cfd6de"></span>Not applicable</td><td>It does not apply to this package, or another document covers it. Write the reason in My notes.</td></tr>
+  </table>
+  <h3>Saved, and how to undo</h3>
+  <div class="pair wide">
+    <figure class="shot"><img src="manual/img/08-saved.png" alt="Saved message with Undo button" loading="lazy"></figure>
+    <ol class="call">
+      <li><b>Saved message</b>A dark bar at the bottom confirms the save, with the ID.</li>
+      <li><b>Undo</b>Changed your mind? Tap <b>Undo</b> within a few seconds to put it back exactly as it was.</li>
+    </ol>
+  </div>
+  <h3>A typical life of one deliverable</h3>
+  <ol class="steps">
+    <li>Work starts: set status to <b>In preparation</b>, add a <b>Planned submission</b> date and an <b>Action owner</b>.</li>
+    <li>Handed in: set <b>Submitted</b>, add the <b>document ref</b> and <b>Revision</b>. The submission date fills in by itself.</li>
+    <li>ER confirms review: set <b>Under review</b>.</li>
+    <li>Comments come back: set <b>Comments to address</b> and write what was asked in <b>My notes</b>. Resubmit with the next revision and set <b>Submitted</b> again.</li>
+    <li>Accepted: set <b>Accepted</b>. The acceptance date fills in by itself. The green part of the progress bar grows.</li>
+  </ol>
+  <p>The bottom of each deliverable page also lists the last few changes you made, with date and time, so you can see its history.</p>
+</section>
+
+<section id="summary">
+  <h2><span class="num">7</span>Seeing the big picture: Summary</h2>
+  <div class="pair">
+    <figure class="shot"><img src="manual/img/10-summary.png" alt="Summary tab" loading="lazy"></figure>
+    <div>
+      <ol class="call">
+        <li><b>Summary tab</b>Tap it next to Deliverables.</li>
+        <li><b>One row per group</b>Each row has a name, a coloured bar showing how its deliverables split by status, and "accepted out of total" on the right (3/20 means 3 of 20 accepted).</li>
+      </ol>
+      <p>The Summary groups the list four ways: <b>by source document</b>, <b>by design stage</b>, <b>by type</b> and <b>by who prepares it</b>.</p>
+      <div class="tip"><b>Combine with search and filters</b>The Summary only counts what is currently shown. Pick STC first to get an STC-only summary, or search "cyber" to see just cybersecurity items.</div>
+    </div>
+  </div>
+</section>
+
+<section id="key">
+  <h2><span class="num">8</span>What the codes and short forms mean</h2>
+  <div class="pair">
+    <figure class="shot"><img src="manual/img/09-key.png" alt="Key and abbreviations panel" loading="lazy"></figure>
+    <div>
+      <p>Tap <b>Key</b> (next to Filters) at any time. It explains:</p>
+      <ul>
+        <li>the submission codes in the stage boxes,</li>
+        <li>the symbols on the stage line,</li>
+        <li>the seven design stages written out in full,</li>
+        <li>the status colours, and</li>
+        <li>about 90 abbreviations used in the register, from APG to V&amp;V.</li>
+      </ul>
+      <table>
+        <tr><th>Code</th><th>Meaning</th></tr>
+        <tr><td><span class="code">O</span></td><td>Original (first) submission</td></tr>
+        <tr><td><span class="code">U</span></td><td>Updated submission (a new revision of an earlier one)</td></tr>
+        <tr><td><span class="code">OD</span></td><td>On demand: hand in when the Employer / ER asks</td></tr>
+        <tr><td><span class="code">O/U</span></td><td>Original or update, depending on what was handed in before</td></tr>
+        <tr><td><span class="code">–</span></td><td>Nothing due at this stage</td></tr>
+      </table>
+      <table>
+        <tr><th>Stage</th><th>In full</th></tr>
+        <tr><td><b>Concept</b></td><td>Conceptual / Updated Concept Design</td></tr>
+        <tr><td><b>PD</b></td><td>Preliminary Design</td></tr>
+        <tr><td><b>PFD</b></td><td>Pre-Final Design</td></tr>
+        <tr><td><b>FD</b></td><td>Final Design</td></tr>
+        <tr><td><b>IFC</b></td><td>Issued for Construction</td></tr>
+        <tr><td><b>C/T&amp;C</b></td><td>Construction, Testing and Commissioning</td></tr>
+        <tr><td><b>DLP</b></td><td>Defects Liability Period</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="data">
+  <h2><span class="num">9</span>Export, back up and move your updates</h2>
+  <p class="lead">Open the menu <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span> at the top right.</p>
+  <div class="pair">
+    <figure class="shot"><img src="manual/img/11-menu.png" alt="Data menu" loading="lazy"></figure>
+    <ol class="call">
+      <li><b>Key and abbreviations</b>Same as the Key button. (Above it, <b>User manual</b> opens this guide.)</li>
+      <li><b>Export to Excel</b>Downloads a spreadsheet of all 266 deliverables with everything from the register plus your status, dates, references, owners and notes, and an "Overdue" column. Use this for reports and to send progress to others. Needs internet the first time.</li>
+      <li><b>Export to CSV</b>The same table as a simple CSV file. Works offline.</li>
+      <li><b>Back up my updates</b>Saves a small file with only your updates. Keep it safe, or send it to yourself.</li>
+      <li><b>Restore from backup</b>Loads a backup file. Deliverables in the file are overwritten with the file's version; others are left alone.</li>
+      <li><b>Clear all my updates</b>Puts every deliverable back to "Not started". You are asked to confirm. This cannot be undone without a backup.</li>
+    </ol>
+  </div>
+  <h3>Moving your updates to a new phone or a laptop</h3>
+  <ol class="steps">
+    <li>On the old device: menu → <b>Back up my updates</b>. A file named like <i>SA-tracker-backup-2026-12-09.json</i> is saved to Downloads.</li>
+    <li>Send the file to the new device, for example by email or Google Drive.</li>
+    <li>On the new device: open the app, then menu → <b>Restore from backup</b> and pick the file.</li>
+    <li>A message confirms how many deliverables were restored.</li>
+  </ol>
+  <div class="note"><b>Make it a habit</b>Because updates live on one device, a lost phone or a cleared browser means lost updates. Do a <b>Back up</b> once a week, or after a big round of changes.</div>
+  <div class="tip"><b>Sharing progress with the team</b>The quickest way is <b>Export to Excel</b> and send the file. A colleague can also <b>Restore</b> your backup file to see exactly your statuses, but this replaces their own entries for those deliverables.</div>
+</section>
+
+<section id="computer">
+  <h2><span class="num">10</span>Using it on a computer</h2>
+  <figure class="shot" style="max-width:900px"><img src="manual/img/13-desktop.png" alt="The app on a wide screen" loading="lazy"><figcaption>On a wider screen the cards sit side by side, and everything else works the same.</figcaption></figure>
+  <p>On a computer you can type in the search box straight away, and press <b>Esc</b> to close any panel.</p>
+</section>
+
+<section id="faq">
+  <h2><span class="num">11</span>Problems and questions</h2>
+  <div class="faq"><h3>I made changes on my phone but my laptop doesn't show them.</h3><p>That's expected: each device keeps its own updates. Use <b>Back up</b> on the phone and <b>Restore</b> on the laptop (section 9).</p></div>
+  <div class="faq"><h3>The app still shows an old title or old screens.</h3><p>Close the app completely and open it again while you have internet; it updates itself and reloads once. You can check the version at the bottom of the menu. If it is still old, remove the app from your home screen and install it again from the web address. Your updates are kept as long as you use the same browser.</p></div>
+  <div class="faq"><h3>The list is empty or shows fewer items than expected.</h3><p>A search, filter or package button is still on. Clear the search box, choose <b>All packages</b>, and use <b>Filters → Reset</b>.</p></div>
+  <div class="faq"><h3>Export to Excel says it needs a connection.</h3><p>The Excel feature downloads a helper the first time. Connect once and try again, or use <b>Export to CSV</b>, which works offline and opens in Excel too.</p></div>
+  <div class="faq"><h3>I saved the wrong thing.</h3><p>Tap <b>Undo</b> on the message at the bottom straight after saving. Later, open the deliverable, correct the fields and save again, or use <b>Clear my updates</b> for that one deliverable.</p></div>
+  <div class="faq"><h3>Will clearing my browser history delete my updates?</h3><p>Clearing "site data" or "cookies and site data" for this site will. Ordinary history clearing usually does not. Keep a recent backup to be safe.</p></div>
+  <div class="faq"><h3>A deliverable or clause looks wrong.</h3><p>The list comes from the PML SA Deliverables Register v1 (CMC1 + STC). Tell the System Assurance Unit which ID (DL-number) and what is wrong, so the register and the app can be corrected together.</p></div>
+  <div class="faq"><h3>Is it safe to use offline on site?</h3><p>Yes. Once it has been opened with internet, everything except the Excel export works without a signal, and your changes are saved immediately.</p></div>
+</section>
+
+<section id="quick">
+  <h2><span class="num">12</span>Quick reference card</h2>
+  <div class="qr">
+    <div><b>Find</b>Type in Search, tap a package, or use Filters. Tap a status colour to show only that status.</div>
+    <div><b>Update</b>Tap the card → pick a Status → add dates and ref → <b>Save</b>. Undo is on the message that appears.</div>
+    <div><b>Late items</b>Orange dates are overdue. Filters → Overdue only.</div>
+    <div><b>Stage line</b>Filled = first version due (O / OD). Ring = update due (U). Grey = nothing due.</div>
+    <div><b>Big picture</b>Summary tab: progress by document, stage, type and preparer.</div>
+    <div><b>Share and protect</b>Menu → Export to Excel to share. Back up weekly. Restore to move to another device.</div>
+  </div>
+</section>
+
+</div></main>
+<footer><div class="wrap">Deliverables Track &amp; Monitor · User Manual for app version 6, December 2026 · Data source: PML SA Deliverables Register v1 (CMC1 + STC). Screens show example entries for illustration.</div></footer>
+</body>
+</html>

@@ -7,6 +7,8 @@ An installable, offline-capable web app (PWA) that tracks the Systems Assurance 
 
 **Open it:** https://shafikradzi-glitch.github.io/pml-sa-tracker/
 
+**User manual:** [online](https://shafikradzi-glitch.github.io/pml-sa-tracker/manual.html) · [PDF](User-Manual-Deliverables-Track-and-Monitor.pdf) (also in the app menu)
+
 ### What it does
 - Lists every deliverable with its package, source document, clause, type and the 7 design stages it is due at (filled stop = first submission, ring = update).
 - Search, and filter by package, status, source document, stage, type, responsible party, overdue, or items you have updated.

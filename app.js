@@ -302,13 +302,14 @@ function restore(file) {
 
 function openMenu() {
   $('#menu').innerHTML = `<div class="sh"><h2>Data</h2><button class="x" data-close aria-label="Close">×</button></div><div class="sb">
+    <button data-a="man"><span>User manual<small>Step-by-step guide with pictures</small></span></button>
     <button data-a="key"><span>Key and abbreviations<small>What O, U, OD, the stage names and short forms mean</small></span></button>
     <button data-a="xlsx"><span>Export to Excel<small>Full register plus your status, dates and notes</small></span></button>
     <button data-a="csv"><span>Export to CSV<small>Same columns, works offline</small></span></button>
     <button data-a="bak"><span>Back up my updates<small>Save a file to move updates to another phone or laptop</small></span></button>
     <button data-a="res"><span>Restore from backup<small>Load a backup file; matching deliverables are overwritten</small></span></button>
     <button data-a="wipe" style="color:#c4361b"><span>Clear all my updates<small>Returns every deliverable to Not started</small></span></button>
-    <p class="count" style="margin-top:14px">App version 5 (9 Dec 2026). Updates are saved on this device only. Register source: PML SA Deliverables Register v1 (CMC1 + STC), ${DATA.length} deliverables.</p>
+    <p class="count" style="margin-top:14px">App version 6 (9 Dec 2026). Updates are saved on this device only. Register source: PML SA Deliverables Register v1 (CMC1 + STC), ${DATA.length} deliverables.</p>
   </div>`;
   $('#menu').showModal();
 }
@@ -348,7 +349,7 @@ document.addEventListener('click', ev => {
   const a = t.closest('#menu [data-a]');
   if (a) {
     const k = a.dataset.a; $('#menu').close();
-    if (k === 'key') openLegend(); else if (k === 'xlsx') exportXLSX(); else if (k === 'csv') exportCSV(); else if (k === 'bak') backup(); else if (k === 'res') $('#file').click();
+    if (k === 'man') location.href = 'manual.html'; else if (k === 'key') openLegend(); else if (k === 'xlsx') exportXLSX(); else if (k === 'csv') exportCSV(); else if (k === 'bak') backup(); else if (k === 'res') $('#file').click();
     else if (k === 'wipe') confirmBox('Clear all your updates?', 'Clear all', () => { ED = {}; save(); render(); toast('All updates cleared'); });
   }
 });
