@@ -1,14 +1,14 @@
 {
-  "name": "PML SA Deliverables Tracker",
-  "short_name": "SA Tracker",
+  "name": "Deliverables Track & Monitor",
+  "short_name": "Deliverables",
   "description": "Track Systems Assurance deliverables for the PML packages (CMC1, STC).",
   "start_url": "./",
   "scope": "./",
   "id": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#10223a",
-  "theme_color": "#10223a",
+  "background_color": "#071e36",
+  "theme_color": "#071e36",
   "icons": [
     {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
     {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},

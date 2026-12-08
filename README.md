@@ -1,7 +1,7 @@
 # pml-sa-tracker
 Tracking and monitoring the SA deliverables for MRTM project
 
-## SA Deliverables Tracker (PML)
+## Deliverables Track & Monitor (PML System Assurance)
 
 An installable, offline-capable web app (PWA) that tracks the Systems Assurance deliverables for the PML packages (CMC1 and STC). It is seeded with the 266 deliverables from *PML SA Deliverables Register v1 (CMC1 + STC)*.
 
