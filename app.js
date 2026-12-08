@@ -308,7 +308,7 @@ function openMenu() {
     <button data-a="bak"><span>Back up my updates<small>Save a file to move updates to another phone or laptop</small></span></button>
     <button data-a="res"><span>Restore from backup<small>Load a backup file; matching deliverables are overwritten</small></span></button>
     <button data-a="wipe" style="color:#c4361b"><span>Clear all my updates<small>Returns every deliverable to Not started</small></span></button>
-    <p class="count" style="margin-top:14px">Updates are saved on this device only. Register source: PML SA Deliverables Register v1 (CMC1 + STC), ${DATA.length} deliverables.</p>
+    <p class="count" style="margin-top:14px">App version 5 (9 Dec 2026). Updates are saved on this device only. Register source: PML SA Deliverables Register v1 (CMC1 + STC), ${DATA.length} deliverables.</p>
   </div>`;
   $('#menu').showModal();
 }
@@ -372,7 +372,13 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e;
 $('#instBtn').onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $('#instBtn').classList.remove('on'); };
 addEventListener('appinstalled', () => $('#instBtn').classList.remove('on'));
 
-if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if ('serviceWorker' in navigator) {
+  const hadSW = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  // when a newer version takes over, reload once so the page shows it straight away
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW && !reloaded) { reloaded = true; location.reload(); } });
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {}));
+}
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 fetch('data.json').then(r => r.json()).then(j => { DATA = j; render(); }).catch(() => { $('#list').innerHTML = '<div class="empty">Could not load the register. Open the app once while online.</div>'; });
