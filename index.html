@@ -105,6 +105,13 @@ dialog::backdrop{background:rgba(6,16,30,.55)}
 .st7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:4px 0 16px;text-align:center;font-size:11px}
 .st7 div{border:1px solid var(--line);border-radius:8px;padding:6px 2px}
 .st7 b{display:block;font-size:14px;color:var(--sky)}
+.lg{font-size:12px;color:var(--mut);margin:-8px 0 16px;line-height:1.6}
+.lg b{color:var(--ink)}
+.kh{font:600 15px/1.3 Inter,sans-serif;margin:14px 0 8px}
+.abbr{margin:0 0 14px;font-size:14px}
+.abbr summary{cursor:pointer;color:var(--sky);font-weight:600;min-height:32px}
+.abbr .kv{margin-top:8px}
+.lnk{background:none;border:0;padding:0;color:var(--sky);font-weight:600;text-decoration:underline;min-height:32px}
 .frm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .frm label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
 .frm .w{grid-column:1/-1}
@@ -145,6 +152,7 @@ body.off .offline{display:inline-block}
 </div></header>
 <div class="bar"><div class="wrap">
   <input class="srch" id="q" type="search" placeholder="Search deliverable, ID, clause, notes" autocomplete="off" aria-label="Search">
+  <button class="fb" id="keyBtn" aria-label="Key and abbreviations">Key</button>
   <button class="fb" id="fltBtn">Filters <span class="n" id="fn" hidden></span></button>
 </div></div>
 <div class="tabs" role="tablist">
@@ -153,7 +161,7 @@ body.off .offline{display:inline-block}
 </div>
 <main><div class="wrap">
   <section id="vList">
-    <div class="count"><span><span id="cnt"></span><br><span style="font-size:12px">Filled stop = first submission · ring = update</span></span>
+    <div class="count"><span><span id="cnt"></span><br><span style="font-size:12px">Filled stop = original (O) or on demand (OD) · ring = update (U) · <button class="lnk" id="keyLink">Full key</button></span></span>
       <select id="sort" aria-label="Sort">
         <option value="id">Sort: ID</option><option value="plan">Sort: planned date</option><option value="upd">Sort: recently updated</option><option value="status">Sort: status</option>
       </select></div>

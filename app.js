@@ -2,7 +2,7 @@
 'use strict';
 const KEY = 'saTracker.v1';
 const STAGES = ['Concept', 'PD', 'PFD', 'FD', 'IFC', 'C/T&C', 'DLP'];
-const STAGE_FULL = ['Conceptual / Updated Concept Design', 'Preliminary Design', 'Pre-Final Design', 'Final Design', 'IFC', 'Construction, T&C', 'DLP'];
+const STAGE_FULL = ['Conceptual / Updated Concept Design', 'Preliminary Design', 'Pre-Final Design', 'Final Design', 'Issued for Construction', 'Construction, Testing and Commissioning', 'Defects Liability Period'];
 const STATUS = [
   ['Not started', '#9aa8b8'],
   ['In preparation', '#4fb3e8'],
@@ -14,6 +14,42 @@ const STATUS = [
 ];
 const DONE = new Set(['Submitted', 'Under review', 'Accepted', 'Not applicable']);
 const COL = Object.fromEntries(STATUS);
+const CODES = [['O', 'Original (first) submission'], ['U', 'Updated submission (revision of an earlier one)'], ['OD', 'On demand: submit when the Employer / ER asks'], ['O/U', 'Original or update, depending on what has been submitted before'], ['–', 'Not required at this stage']];
+const GLOSS = {
+  'PML': 'Project name prefix used for the MRT line packages', 'CMC1': 'Contract package CMC1', 'STC': 'Contract package STC',
+  'GS': 'General Specification', 'PS': 'Particular Specification', 'App.': 'Appendix',
+  'SA': 'Systems Assurance', 'RM': 'RAM Management', 'RAM': 'Reliability, Availability and Maintainability', 'RAMS': 'Reliability, Availability, Maintainability and Safety',
+  'ER': "Employer's Representative", 'ISA': 'Independent Safety Assessor', 'ICSA': 'Independent Cybersecurity Assessor', 'SAM': 'Systems Assurance Manager', 'SAMs': 'Systems Assurance Managers', 'SAE': 'Systems Assurance Engineer', 'RMM': 'RAM Manager', 'RME': 'RAM Engineer', 'CM': 'Cybersecurity Manager', 'CV': 'Curriculum vitae', 'CVs': 'Curricula vitae', 'LoA': 'Letter of Acceptance (contract award)', 'PDP': 'Project Delivery Partner',
+  'IFC': 'Issued for Construction', 'T&C': 'Testing and Commissioning', 'DLP': 'Defects Liability Period', 'FAT': 'Factory Acceptance Test', 'PAT': 'Partial Acceptance Test (expansion to confirm in spec)', 'SAT': 'Site Acceptance Test', 'SIT': 'System Integration Test', 'V&V': 'Verification and Validation',
+  'SW': 'Software', 'SQA': 'Software Quality Assurance', 'SQAP': 'Software Quality Assurance Plan', 'SRS': 'Software Requirements Specification', 'SIL': 'Safety Integrity Level', 'SSIL': 'Software Safety Integrity Level',
+  'IT': 'Information Technology', 'InfoSec': 'Information Security', 'ISP': 'Information Security Plan', 'ISMS': 'Information Security Management System', 'CRS': 'Cybersecurity Requirements Specification', 'SL': 'Security Level (SL-T = target security level, IEC 62443)', 'IP': 'Internet Protocol',
+  'EMC': 'Electromagnetic Compatibility', 'EMI': 'Electromagnetic Interference', 'EMF': 'Electromagnetic Field', 'EM': 'Electromagnetic', 'MCMC': 'Malaysian Communications and Multimedia Commission', 'LP': 'Lightning Protection', 'LPS': 'Lightning Protection System', 'LV': 'Low Voltage',
+  'PHA': 'Preliminary Hazard Analysis', 'SHA': 'System Hazard Analysis', 'IHA': 'Interface Hazard Analysis', 'O&SHA': 'Operating and Support Hazard Analysis', 'HAZOP': 'Hazard and Operability Study', 'FMECA': 'Failure Modes, Effects and Criticality Analysis', 'QRA': 'Quantitative Risk Assessment', 'DSA': 'Deterministic Safety Assessment', 'SSR': 'System Safety Report', 'SAR': 'System Assurance Review', 'SAP': 'System Assurance Plan',
+  'SCIL': 'Safety Critical Items List', 'RCIL': 'Reliability Critical Items List', 'FRACAS': 'Failure Reporting, Analysis and Corrective Action System', 'FRB': 'Failure Review Board', 'RDT': 'Reliability Demonstration Test', 'MDT': 'Maintainability Demonstration Test', 'RMDTP': 'Reliability & Maintainability Demonstration Test Plan and Procedure', 'MTBF': 'Mean Time Between Failures', 'KPI': 'Key Performance Indicator', 'CMMS': 'Computerised Maintenance Management System',
+  'STVP': 'Safety Test and Validation Plan', 'STVR': 'Safety Test and Validation Report', 'STVL': 'Safety Test and Validation List', 'IAAC': 'Independent assessment certificate body (expansion not given in the register)',
+  'NCR': 'Non-Conformance Report', 'OBS': 'Observation', 'ISO': 'International Organization for Standardization', 'IEC': 'International Electrotechnical Commission', 'EN': 'European Norm (standard)',
+  'S&TCS': 'Signalling and Train Control System', 'APG': 'Automatic Platform Gates', 'ET': 'Electric Trains', 'DE': 'Depot Equipment', 'TWK': 'Trackwork', 'MV': 'Maintenance Vehicles', 'RSS': 'Scope code from GS Table G17-1 (expansion not given in the register)', 'OWC': 'Term used in the spec (expansion not given in the register)'
+};
+const GKEYS = Object.keys(GLOSS).sort((a, b) => b.length - a.length);
+const STAGE_KEY = STAGES.map((s, i) => [s, STAGE_FULL[i]]);
+function shortsIn(d) {
+  const txt = [d.pkg, d.doc, d.clause, d.name, d.due, d.freq, d.resp, d.rev, d.notes].join(' ');
+  const found = new Set();
+  for (const k of GKEYS) { const re = new RegExp('(^|[^A-Za-z0-9&])' + k.replace(/[.*+?^${}()|[\]\\&]/g, '\\$&') + '(?=$|[^A-Za-z0-9&])'); if (re.test(txt)) found.add(k); }
+  return [...found].sort();
+}
+const keyRows = arr => arr.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+function openLegend() {
+  $('#menu').innerHTML = `<div class="sh"><h2>Key and abbreviations</h2><button class="x" data-close aria-label="Close">×</button></div><div class="sb">
+    <h3 class="kh">Submission codes in the stage boxes</h3><dl class="kv">${keyRows(CODES)}</dl>
+    <h3 class="kh">Line diagram on each card</h3><dl class="kv"><dt>Filled stop</dt><dd>An original (O) or on-demand (OD) submission is due at that stage</dd><dt>Ring</dt><dd>An updated (U) submission is due at that stage</dd><dt>Grey stop</dt><dd>Nothing due at that stage</dd></dl>
+    <h3 class="kh">Design stages</h3><dl class="kv">${keyRows(STAGE_KEY)}</dl>
+    <h3 class="kh">Statuses</h3><dl class="kv">${STATUS.map(([s, c]) => `<dt><span class="dot" style="background:${c}"></span></dt><dd>${esc(s)}</dd>`).join('')}<dt>Overdue</dt><dd>Planned submission date has passed and it is not yet submitted, accepted or N/A</dd></dl>
+    <h3 class="kh">Abbreviations</h3><dl class="kv">${keyRows(Object.entries(GLOSS).sort((a, b) => a[0].localeCompare(b[0])))}</dl>
+  </div>`;
+  $('#menu').showModal();
+}
+
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -115,7 +151,7 @@ function group(by, label) {
 function renderSum() {
   const stageKeys = d => d.st.map((v, i) => v ? STAGE_FULL[i] : null).filter(Boolean);
   $('#vSum').innerHTML =
-    `<p class="count">Counts follow the search and filters above. Figures on the right are accepted out of total.</p>` +
+    `<p class="count"><button class="lnk" id="keyLink2">Key and abbreviations</button></p><p class="count">Counts follow the search and filters above. Figures on the right are accepted out of total.</p>` +
     group(d => d.doc, 'By source document') +
     group(stageKeys, 'By design stage (submission due)') +
     group(d => d.type, 'By type') +
@@ -136,7 +172,8 @@ function openDetail(id) {
   $('#dlg').innerHTML = `
     <div class="sh"><div style="flex:1"><div class="meta"><span class="id">${esc(d.id)}</span><span class="pk ${esc(d.pkg)}">${esc(d.pkg)}</span><span>${esc(d.type)}</span></div><h2 style="margin-top:4px">${esc(d.name)}</h2></div><button class="x" data-close aria-label="Close">×</button></div>
     <div class="sb">
-      <div class="st7">${d.st.map((v, i) => `<div title="${esc(STAGE_FULL[i])}"><b>${esc(v) || '·'}</b>${STAGES[i]}</div>`).join('')}</div>
+      <div class="st7">${d.st.map((v, i) => `<div title="${esc(STAGE_FULL[i])}"><b>${esc(v) || '–'}</b>${STAGES[i]}</div>`).join('')}</div>
+      <p class="lg">${[...new Set(d.st.filter(Boolean).concat('–'))].map(c => `<b>${esc(c)}</b> ${esc((CODES.find(x => x[0] === c) || [, ''])[1])}`).join(' · ')}<br>${STAGE_KEY.map(([a, b]) => a === b ? `<b>${esc(a)}</b>` : `<b>${esc(a)}</b> ${esc(b)}`).join(' · ')}</p>
       <dl class="kv">
         <dt>Source</dt><dd>${esc(d.doc)}</dd>
         <dt>Clause</dt><dd>${esc(d.clause)}</dd>
@@ -146,6 +183,7 @@ function openDetail(id) {
         <dt>Acceptance</dt><dd>${esc(d.rev)}</dd>
         ${d.notes ? `<dt>Spec notes</dt><dd>${esc(d.notes)}</dd>` : ''}
       </dl>
+      ${(() => { const sh = shortsIn(d); return sh.length ? `<details class="abbr"><summary>Short forms on this item (${sh.length})</summary><dl class="kv">${keyRows(sh.map(k => [k, GLOSS[k]]))}</dl></details>` : ''; })()}
       <form class="frm" id="ef">
         <label class="w">Status<select name="status">${STATUS.map(s => opt(s[0], e.status || 'Not started')).join('')}</select></label>
         <label>Planned submission<input type="date" name="plan" value="${esc(e.plan || '')}"></label>
@@ -264,6 +302,7 @@ function restore(file) {
 
 function openMenu() {
   $('#menu').innerHTML = `<div class="sh"><h2>Data</h2><button class="x" data-close aria-label="Close">×</button></div><div class="sb">
+    <button data-a="key"><span>Key and abbreviations<small>What O, U, OD, the stage names and short forms mean</small></span></button>
     <button data-a="xlsx"><span>Export to Excel<small>Full register plus your status, dates and notes</small></span></button>
     <button data-a="csv"><span>Export to CSV<small>Same columns, works offline</small></span></button>
     <button data-a="bak"><span>Back up my updates<small>Save a file to move updates to another phone or laptop</small></span></button>
@@ -300,6 +339,7 @@ document.addEventListener('click', ev => {
   const c = t.closest('.card'); if (c) return openDetail(c.dataset.id);
   const p = t.closest('[data-p]'); if (p) { F.pkg = p.dataset.p; return render(); }
   const s = t.closest('#legend [data-s]'); if (s) { F.status = F.status === s.dataset.s ? '' : s.dataset.s; return setView('list'); }
+  if (t.closest('#keyLink2')) return openLegend();
   if (t.closest('#saveBtn')) return saveDetail();
   if (t.closest('#clrBtn')) { const id = $('#dlg').dataset.id; const prev = ED[id]; delete ED[id]; save(); undo = () => { ED[id] = prev; save(); render(); }; $('#dlg').close(); render(); return toast('Updates cleared', true); }
   if (t.closest('#fApply')) return applyFilters();
@@ -308,12 +348,14 @@ document.addEventListener('click', ev => {
   const a = t.closest('#menu [data-a]');
   if (a) {
     const k = a.dataset.a; $('#menu').close();
-    if (k === 'xlsx') exportXLSX(); else if (k === 'csv') exportCSV(); else if (k === 'bak') backup(); else if (k === 'res') $('#file').click();
+    if (k === 'key') openLegend(); else if (k === 'xlsx') exportXLSX(); else if (k === 'csv') exportCSV(); else if (k === 'bak') backup(); else if (k === 'res') $('#file').click();
     else if (k === 'wipe') confirmBox('Clear all your updates?', 'Clear all', () => { ED = {}; save(); render(); toast('All updates cleared'); });
   }
 });
 $('#menuBtn').onclick = openMenu;
 $('#fltBtn').onclick = openFilters;
+$('#keyBtn').onclick = openLegend;
+$('#keyLink').onclick = openLegend;
 $('#tList').onclick = () => setView('list');
 $('#tSum').onclick = () => setView('sum');
 $('#sort').onchange = e => { sortBy = e.target.value; renderList(); };
