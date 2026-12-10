@@ -13,6 +13,10 @@ const STATUS = [
   ['Accepted', '#2e9e5b'],
   ['Not applicable', '#cfd6de']
 ];
+const DEC = [['Approval', 'Formal approval needed (spec says "for Approval")'], ['Acceptance', 'Formal acceptance needed (spec says "for Acceptance")'], ['Review', 'Submitted for review or comment only'], ['Information', 'For information or record; no formal acceptance'], ['Monitor / witness', 'Employer monitors or witnesses; no submission decision'], ['Not stated', 'The spec gives no decision type; confirm with the ER (assume Acceptance)']];
+const DECCOL = { 'Approval': '#2a6fdb', 'Acceptance': '#2e9e5b', 'Review': '#8a63d2', 'Information': '#9aa8b8', 'Monitor / witness': '#9aa8b8', 'Not stated': '#ff7a1a' };
+const ro = d => d.ro || {};
+const indOf = d => { const t = ro(d).ind || ''; const a = []; if (/^ISA|; ISA/.test(t)) a.push('ISA'); if (/ICSA/.test(t)) a.push('ICSA'); if (/Software Assessor/.test(t)) a.push('Independent Software Assessor'); if (/third party/i.test(t)) a.push('Third party'); if (/IAAC/.test(t)) a.push('IAAC'); return a.length ? a : ['None']; };
 const DONE = new Set(['Submitted', 'Under review', 'Accepted with comments', 'Accepted', 'Not applicable']);
 const OK = new Set(['Accepted with comments', 'Accepted']);
 const SLBL = { 'Comments to address': 'Comments to address (Code 3)', 'Accepted with comments': 'Accepted with comments (Code 2)', 'Accepted': 'Accepted (Code 1)' };
@@ -49,6 +53,7 @@ function openLegend() {
     <h3 class="kh">Submission codes in the stage boxes</h3><dl class="kv">${keyRows(CODES)}</dl>
     <h3 class="kh">Line diagram on each card</h3><dl class="kv"><dt>Filled stop</dt><dd>An original (O) or on-demand (OD) submission is due at that stage</dd><dt>Ring</dt><dd>An updated (U) submission is due at that stage</dd><dt>Grey stop</dt><dd>Nothing due at that stage</dd></dl>
     <h3 class="kh">Design stages</h3><dl class="kv">${keyRows(STAGE_KEY)}</dl>
+    <h3 class="kh">Decision needed (who accepts or approves)</h3><dl class="kv">${keyRows(DEC)}</dl>
     <h3 class="kh">ER review codes</h3><dl class="kv">${keyRows(REVIEW)}</dl>
     <h3 class="kh">Statuses</h3><dl class="kv">${STATUS.map(([s, c]) => `<dt><span class="dot" style="background:${c}"></span></dt><dd>${esc(sl(s))}</dd>`).join('')}<dt>Overdue</dt><dd>Planned submission date has passed and it is not yet submitted, accepted or N/A</dd></dl>
     <h3 class="kh">Abbreviations</h3><dl class="kv">${keyRows(Object.entries(GLOSS).sort((a, b) => a[0].localeCompare(b[0])))}</dl>
@@ -64,7 +69,7 @@ const fmtD = s => { if (!s) return ''; const [y, m, d] = s.split('-').map(Number
 let DATA = [];
 let ED = {};
 try { ED = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { ED = {}; }
-const F = { q: '', pkg: 'All', status: '', doc: '', stage: '', type: '', resp: '', late: false, mine: false };
+const F = { q: '', pkg: 'All', status: '', doc: '', stage: '', type: '', resp: '', disc: '', dec: '', acc: '', ind: '', chk: false, late: false, mine: false };
 let sortBy = 'id', view = 'list', undo = null;
 
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ED)); } catch (e) { toast('Could not save on this device'); } };
@@ -80,10 +85,15 @@ function match(d) {
   if (F.type && d.type !== F.type) return false;
   if (F.resp && d.resp !== F.resp) return false;
   if (F.stage !== '' && !d.st[+F.stage]) return false;
+  if (F.disc && ro(d).disc !== F.disc) return false;
+  if (F.dec && ro(d).dec !== F.dec) return false;
+  if (F.acc && d.rev !== F.acc) return false;
+  if (F.ind && !indOf(d).includes(F.ind)) return false;
+  if (F.chk && !ro(d).chk && ro(d).dec !== 'Not stated') return false;
   if (F.late && !isLate(d)) return false;
   if (F.mine && !ED[d.id]) return false;
   if (F.q) {
-    const hay = [d.id, d.name, d.clause, d.doc, d.type, d.due, d.notes, d.resp, d.rev, e.ref, e.notes, e.owner].join(' ').toLowerCase();
+    const r = ro(d); const hay = [d.id, d.name, d.clause, d.doc, d.type, d.due, d.notes, d.resp, d.rev, r.disc, r.inp, r.int, r.ind, r.rvw, r.dec, e.ref, e.notes, e.owner].join(' ').toLowerCase();
     return F.q.toLowerCase().split(/\s+/).every(w => hay.includes(w));
   }
   return true;
@@ -132,6 +142,7 @@ function cardHTML(d) {
     <div class="meta"><span class="id">${esc(d.id)}</span><span class="pk ${esc(d.pkg)}">${esc(d.pkg)}</span><span>${esc(d.type)}</span>${e.ref ? `<span>· ${esc(e.ref)}${e.revn ? ' ' + esc(e.revn) : ''}</span>` : ''}</div>
     <h3>${esc(d.name)}</h3>
     <div class="src">${esc(d.doc)} · ${esc(d.clause)}</div>
+    ${ro(d).dec ? `<div class="who"><span class="dec" style="--c:${DECCOL[ro(d).dec] || '#9aa8b8'}">${ro(d).dec === 'Not stated' ? 'Decision not stated' : esc(ro(d).dec)}</span><span>${esc(d.resp)} → ${esc(d.rev)}</span></div>` : ''}
     <div class="line">${line}</div>
     <div class="foot"><span class="pill"><span class="dot" style="background:${COL[s]}"></span>${esc(sl(s))}</span>${dt}</div>
   </button>`;
@@ -141,7 +152,7 @@ function renderList() {
   const rows = sorted(DATA.filter(match));
   $('#cnt').textContent = `${rows.length} of ${DATA.length} shown`;
   $('#list').innerHTML = rows.length ? rows.map(cardHTML).join('') : `<div class="empty">No deliverables match. <button class="btn" id="clr">Clear filters</button></div>`;
-  const n = ['status', 'doc', 'stage', 'type', 'resp'].filter(k => F[k] !== '').length + (F.late ? 1 : 0) + (F.mine ? 1 : 0);
+  const n = ['status', 'doc', 'stage', 'type', 'resp', 'disc', 'dec', 'acc', 'ind'].filter(k => F[k] !== '').length + (F.late ? 1 : 0) + (F.mine ? 1 : 0) + (F.chk ? 1 : 0);
   $('#fn').hidden = !n; $('#fn').textContent = n;
 }
 
@@ -162,7 +173,11 @@ function renderSum() {
     group(d => d.doc, 'By source document') +
     group(stageKeys, 'By design stage (submission due)') +
     group(d => d.type, 'By type') +
-    group(d => d.resp, 'By responsible party');
+    group(d => ro(d).disc || null, 'By discipline') +
+    group(d => d.resp, 'By who prepares') +
+    group(indOf, 'By independent assessor') +
+    group(d => d.rev, 'By who accepts / approves') +
+    group(d => ro(d).dec || null, 'By decision needed');
 }
 
 function render() {
@@ -273,6 +288,20 @@ async function exportGate() {
 }
 
 /* ---------- detail sheet ---------- */
+function rolesHTML(d) {
+  const r = ro(d);
+  if (!r.dec) return `<dl class="kv"><dt>Prepared by</dt><dd>${esc(d.resp)}</dd><dt>Acceptance</dt><dd>${esc(d.rev)}</dd></dl>`;
+  const step = (n, t, v, cls = '') => v ? `<li class="${cls}"><b>${n}</b><span><small>${t}</small>${esc(v)}</span></li>` : '';
+  return `<h3 class="kh">Who does what</h3><ol class="flow">
+    ${step(1, 'Prepares', d.resp)}
+    ${step('+', 'Input from', r.inp, 'aux')}
+    ${step(2, 'Internal review and sign-off', r.int)}
+    ${step('+', 'Independent assessment', r.ind, 'aux')}
+    ${step(3, 'Reviews (Employer side)', r.rvw)}
+    <li><b>4</b><span><small>Accepts / approves</small>${esc(d.rev)} <span class="dec" style="--c:${DECCOL[r.dec] || '#9aa8b8'}">${esc(r.dec)}</span><em>${esc(r.basis)}</em></span></li>
+    ${step('G', 'Stage gate', r.gate, 'aux')}
+  </ol>${r.chk ? `<p class="chk">${esc(r.chk)}</p>` : r.dec === 'Not stated' ? '<p class="chk">The spec gives no decision type for this deliverable. Confirm with the ER whether it needs Approval or Acceptance.</p>' : ''}`;
+}
 function openDetail(id) {
   const d = DATA.find(x => x.id === id); if (!d) return;
   const e = ed(id);
@@ -288,10 +317,9 @@ function openDetail(id) {
         <dt>Clause</dt><dd>${esc(d.clause)}</dd>
         ${d.due ? `<dt>Due / trigger</dt><dd>${esc(d.due)}</dd>` : ''}
         ${d.freq ? `<dt>Updates</dt><dd>${esc(d.freq)}</dd>` : ''}
-        <dt>Prepared by</dt><dd>${esc(d.resp)}</dd>
-        <dt>Acceptance</dt><dd>${esc(d.rev)}</dd>
         ${d.notes ? `<dt>Spec notes</dt><dd>${esc(d.notes)}</dd>` : ''}
       </dl>
+      ${rolesHTML(d)}
       ${(() => { const sh = shortsIn(d); return sh.length ? `<details class="abbr"><summary>Short forms on this item (${sh.length})</summary><dl class="kv">${keyRows(sh.map(k => [k, GLOSS[k]]))}</dl></details>` : ''; })()}
       <form class="frm" id="ef">
         <label class="w">Status<select name="status">${STATUS.map(s => opt(s[0], e.status || 'Not started')).join('')}</select></label>
@@ -339,6 +367,11 @@ function openFilters() {
       ${sel('stage', 'Due at stage', STAGE_FULL.map((s, i) => [i, s]), F.stage)}
       ${sel('type', 'Type', uniq('type').map(v => [v, v]), F.type)}
       ${sel('resp', 'Prepared by', uniq('resp').map(v => [v, v]), F.resp)}
+      ${sel('disc', 'Discipline', [...new Set(DATA.map(d => ro(d).disc).filter(Boolean))].sort().map(v => [v, v]), F.disc)}
+      ${sel('dec', 'Decision needed', DEC.map(x => [x[0], x[0]]), F.dec)}
+      ${sel('acc', 'Accepted / approved by', uniq('rev').map(v => [v, v]), F.acc)}
+      ${sel('ind', 'Independent assessor', ['ISA', 'ICSA', 'Independent Software Assessor', 'Third party', 'IAAC', 'None'].map(v => [v, v]), F.ind)}
+      <label class="w" style="flex-direction:row;align-items:center;gap:10px;color:var(--ink)"><input type="checkbox" name="chk" ${F.chk ? 'checked' : ''} style="width:22px;height:22px">Decision type to confirm with ER</label>
       <label class="w" style="flex-direction:row;align-items:center;gap:10px;color:var(--ink)"><input type="checkbox" name="late" ${F.late ? 'checked' : ''} style="width:22px;height:22px">Overdue only</label>
       <label class="w" style="flex-direction:row;align-items:center;gap:10px;color:var(--ink)"><input type="checkbox" name="mine" ${F.mine ? 'checked' : ''} style="width:22px;height:22px">Only ones I have updated</label>
     </form>
@@ -347,11 +380,11 @@ function openFilters() {
 }
 function applyFilters() {
   const fd = new FormData($('#ff'));
-  ['status', 'doc', 'stage', 'type', 'resp'].forEach(k => F[k] = fd.get(k) || '');
-  F.late = !!fd.get('late'); F.mine = !!fd.get('mine');
+  ['status', 'doc', 'stage', 'type', 'resp', 'disc', 'dec', 'acc', 'ind'].forEach(k => F[k] = fd.get(k) || '');
+  F.late = !!fd.get('late'); F.mine = !!fd.get('mine'); F.chk = !!fd.get('chk');
   $('#flt').close(); setView('list');
 }
-function resetFilters() { Object.assign(F, { status: '', doc: '', stage: '', type: '', resp: '', late: false, mine: false, q: '' }); $('#q').value = ''; }
+function resetFilters() { Object.assign(F, { status: '', doc: '', stage: '', type: '', resp: '', disc: '', dec: '', acc: '', ind: '', chk: false, late: false, mine: false, q: '' }); $('#q').value = ''; }
 
 /* ---------- export / backup ---------- */
 function rowsOut() {
@@ -359,7 +392,7 @@ function rowsOut() {
     const e = ed(d.id);
     const r = { ID: d.id, Package: d.pkg, 'Source document': d.doc, 'Clause ref': d.clause, Deliverable: d.name, Type: d.type };
     STAGE_FULL.forEach((s, i) => r[s] = d.st[i]);
-    Object.assign(r, { 'Due / trigger': d.due, 'Frequency / updates': d.freq, 'Responsible (prepares)': d.resp, 'Reviewer / acceptance': d.rev, 'Spec notes and gaps': d.notes,
+    Object.assign(r, { 'Due / trigger': d.due, 'Frequency / updates': d.freq, 'Discipline': ro(d).disc || '', 'Prepares (responsible)': d.resp, 'Inputs from': ro(d).inp || '', 'Internal review and sign-off': ro(d).int || '', 'Independent assessment': ro(d).ind || '', 'Reviews (Employer side)': ro(d).rvw || '', 'Accepts / approves': d.rev, 'Decision type': ro(d).dec || '', 'Check with ER': ro(d).chk || '', 'Spec notes and gaps': d.notes,
       Status: sl(stOf(d)), 'Planned submission': e.plan || '', 'Actual submission': e.sub || '', 'Accepted on': e.acc || '', Revision: e.revn || '', 'Submission ref': e.ref || d.ref || '', 'Action owner': e.owner || '', 'My notes': e.notes || '', Overdue: isLate(d) ? 'Yes' : '', 'Last updated': e.ts ? new Date(e.ts).toLocaleString() : '' });
     return r;
   });
@@ -421,7 +454,7 @@ function openMenu() {
     <button data-a="bak"><span>Back up my updates<small>Save a file to move updates to another phone or laptop</small></span></button>
     <button data-a="res"><span>Restore from backup<small>Load a backup file; matching deliverables are overwritten</small></span></button>
     <button data-a="wipe" style="color:#c4361b"><span>Clear all my updates<small>Returns every deliverable to Not started</small></span></button>
-    <p class="count" style="margin-top:14px">App version 7 (10 Dec 2026). Updates are saved on this device only. Register source: PML SA Deliverables Register v1.2 (CMC1 + STC), ${DATA.length} deliverables. Gate status: ${esc(GATE ? GATE.source : '')}.</p>
+    <p class="count" style="margin-top:14px">App version 8 (11 Dec 2026). Updates are saved on this device only. Register source: PML SA Deliverables Register v1.3 (CMC1 + STC), ${DATA.length} deliverables. Gate status: ${esc(GATE ? GATE.source : '')}.</p>
   </div>`;
   $('#menu').showModal();
 }

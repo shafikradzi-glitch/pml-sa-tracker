@@ -110,7 +110,7 @@ footer{color:var(--mut);font-size:13px;padding:24px max(5vw,16px);border-top:1px
 </div></header>
 
 <nav class="toc" aria-label="Sections"><div class="wrap">
-  <a href="#intro">1 What it is</a><a href="#install">2 Install</a><a href="#home">3 Main screen</a><a href="#card">4 Reading a card</a><a href="#find">5 Finding things</a><a href="#update">6 Updating</a><a href="#summary">7 Summary</a><a href="#gate">8 CMC1 Gate</a><a href="#key">9 Key</a><a href="#data">10 Export and backup</a><a href="#computer">11 On a computer</a><a href="#faq">12 Problems</a><a href="#quick">13 Quick card</a>
+  <a href="#intro">1 What it is</a><a href="#install">2 Install</a><a href="#home">3 Main screen</a><a href="#card">4 Reading a card</a><a href="#roles">4a Who approves</a><a href="#find">5 Finding things</a><a href="#update">6 Updating</a><a href="#summary">7 Summary</a><a href="#gate">8 CMC1 Gate</a><a href="#key">9 Key</a><a href="#data">10 Export and backup</a><a href="#computer">11 On a computer</a><a href="#faq">12 Problems</a><a href="#quick">13 Quick card</a>
 </div></nav>
 
 <main><div class="wrap">
@@ -206,6 +206,25 @@ footer{color:var(--mut);font-size:13px;padding:24px max(5vw,16px);border-top:1px
     <figure class="shot"><img src="manual/img/03-overdue.png" alt="A card showing an overdue date in orange" loading="lazy"></figure>
     <div><p>If the planned date has passed and the deliverable is not yet submitted, under review, accepted or marked not applicable, the date turns <b style="color:var(--org)">orange</b> and says <b>Overdue</b>. It is also counted in the Overdue number at the top.</p>
     <p>To see only late items: open <b>Filters</b> and tick <b>Overdue only</b>.</p></div>
+  </div>
+</section>
+
+<section id="roles">
+  <h2><span class="num">4a</span>Who prepares, reviews and approves</h2>
+  <p>Each card now shows a coloured tag for the decision the spec asks for (<b>Approval</b>, <b>Acceptance</b>, <b>Review</b>, <b>Information</b>, or orange <b>Decision not stated</b>), followed by who prepares it and who accepts or approves it.</p>
+  <div class="pair">
+    <figure class="shot"><img src="manual/img/16-roles.png" alt="Who does what section on a deliverable page" loading="lazy"></figure>
+    <div>
+      <p>Open a deliverable to see <b>Who does what</b>, in order:</p>
+      <ol class="call">
+        <li><b>Prepares</b>The person responsible for writing it, with any consultants or suppliers who give input.</li>
+        <li><b>Internal review and sign-off</b>The checks inside the Contractor before it is submitted. For CMC1 this follows the approved SAP section 3.2: SA Engineer, SAM, HOD SA &amp; RM, then the Project Director. Any independent assessor (ISA, ICSA or Independent Software Assessor) is shown next to it.</li>
+        <li><b>Reviews</b>Who reviews it on the Employer side.</li>
+        <li><b>Accepts / approves</b>Who gives the final decision, the decision type, and where that comes from in the spec.</li>
+      </ol>
+      <div class="tip"><b>Orange note</b>An orange note means the spec does not say whether it needs Approval or Acceptance, or that the clause and the table say different things. Confirm these with the ER. Filters → "Decision type to confirm with ER" lists them all.</div>
+      <p>New filters let you pick by <b>discipline</b>, <b>decision needed</b>, <b>who accepts or approves</b> and <b>independent assessor</b>. The Summary tab also groups by each of these.</p>
+    </div>
   </div>
 </section>
 
@@ -427,7 +446,7 @@ footer{color:var(--mut);font-size:13px;padding:24px max(5vw,16px);border-top:1px
   <div class="faq"><h3>Export to Excel says it needs a connection.</h3><p>The Excel feature downloads a helper the first time. Connect once and try again, or use <b>Export to CSV</b>, which works offline and opens in Excel too.</p></div>
   <div class="faq"><h3>I saved the wrong thing.</h3><p>Tap <b>Undo</b> on the message at the bottom straight after saving. Later, open the deliverable, correct the fields and save again, or use <b>Clear my updates</b> for that one deliverable.</p></div>
   <div class="faq"><h3>Will clearing my browser history delete my updates?</h3><p>Clearing "site data" or "cookies and site data" for this site will. Ordinary history clearing usually does not. Keep a recent backup to be safe.</p></div>
-  <div class="faq"><h3>A deliverable or clause looks wrong.</h3><p>The list comes from the PML SA Deliverables Register v1.2 (CMC1 + STC). Tell the System Assurance Unit which ID (DL-number) and what is wrong, so the register and the app can be corrected together.</p></div>
+  <div class="faq"><h3>A deliverable or clause looks wrong.</h3><p>The list comes from the PML SA Deliverables Register v1.3 (CMC1 + STC). Tell the System Assurance Unit which ID (DL-number) and what is wrong, so the register and the app can be corrected together.</p></div>
   <div class="faq"><h3>Is it safe to use offline on site?</h3><p>Yes. Once it has been opened with internet, everything except the Excel export works without a signal, and your changes are saved immediately.</p></div>
 </section>
 
@@ -445,6 +464,6 @@ footer{color:var(--mut);font-size:13px;padding:24px max(5vw,16px);border-top:1px
 </section>
 
 </div></main>
-<footer><div class="wrap">Deliverables Track &amp; Monitor · User Manual for app version 7, December 2026 · Data source: PML SA Deliverables Register v1.2 (CMC1 + STC) and the CMC1 Gate sheet. Screens show example entries for illustration.</div></footer>
+<footer><div class="wrap">Deliverables Track &amp; Monitor · User Manual for app version 8, December 2026 · Data source: PML SA Deliverables Register v1.3 (CMC1 + STC) and the CMC1 Gate sheet. Screens show example entries for illustration.</div></footer>
 </body>
 </html>

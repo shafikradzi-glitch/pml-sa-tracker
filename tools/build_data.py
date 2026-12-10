@@ -1,7 +1,7 @@
 """Regenerate data.json from the SA deliverables register workbook.
 
-Usage: python tools/build_data.py "PML SA Deliverables Register v1 (CMC1 + STC).xlsx"
-Reads the "Deliverables Register" sheet and writes data.json at the repo root.
+Usage: python tools/build_data.py "PML SA Deliverables Register v1.3 (CMC1 + STC).xlsx"
+Reads the "Deliverables Register" and "Roles & Approvals" sheets and writes data.json at the repo root.
 After running, bump the cache name in sw.js so installed apps pick up the change.
 """
 import json, sys, pathlib
@@ -23,6 +23,21 @@ for r in rows[1:]:
         "due": s("Due / trigger"), "freq": s("Frequency / updates"), "resp": s("Responsible (prepares)"),
         "rev": s("Reviewer / acceptance"), "notes": s("Notes and gaps"), "ref": s("Linked submission ref"),
     })
+# Roles & Approvals sheet (register v1.3+): who prepares, reviews and accepts/approves
+if "Roles & Approvals" in wb.sheetnames:
+    rr = list(wb["Roles & Approvals"].iter_rows(values_only=True))
+    rh = rr[0]
+    R = {r[0]: dict(zip(rh, r)) for r in rr[1:] if r[0]}
+    for o in out:
+        x = R.get(o["id"])
+        if not x:
+            continue
+        g = lambda k: str(x[k]).strip() if x.get(k) not in (None, "-") else ""
+        o["resp"] = g("Prepares (responsible)") or o["resp"]
+        o["rev"] = g("Accepts / approves") or o["rev"]
+        o["ro"] = {"disc": g("Discipline"), "inp": g("Inputs from"), "int": g("Internal review and sign-off before submission"),
+                   "ind": g("Independent assessment"), "rvw": g("Reviews (Employer side)"), "dec": g("Decision type"),
+                   "basis": g("Basis for decision type"), "chk": g("Check with ER"), "gate": g("Stage gate")}
 dest = pathlib.Path(__file__).resolve().parent.parent / "data.json"
 dest.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 print(f"Wrote {len(out)} deliverables to {dest}")
