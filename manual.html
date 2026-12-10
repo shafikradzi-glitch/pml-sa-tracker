@@ -110,7 +110,7 @@ footer{color:var(--mut);font-size:13px;padding:24px max(5vw,16px);border-top:1px
 </div></header>
 
 <nav class="toc" aria-label="Sections"><div class="wrap">
-  <a href="#intro">1 What it is</a><a href="#install">2 Install</a><a href="#home">3 Main screen</a><a href="#card">4 Reading a card</a><a href="#find">5 Finding things</a><a href="#update">6 Updating</a><a href="#summary">7 Summary</a><a href="#key">8 Key</a><a href="#data">9 Export and backup</a><a href="#computer">10 On a computer</a><a href="#faq">11 Problems</a><a href="#quick">12 Quick card</a>
+  <a href="#intro">1 What it is</a><a href="#install">2 Install</a><a href="#home">3 Main screen</a><a href="#card">4 Reading a card</a><a href="#find">5 Finding things</a><a href="#update">6 Updating</a><a href="#summary">7 Summary</a><a href="#gate">8 CMC1 Gate</a><a href="#key">9 Key</a><a href="#data">10 Export and backup</a><a href="#computer">11 On a computer</a><a href="#faq">12 Problems</a><a href="#quick">13 Quick card</a>
 </div></nav>
 
 <main><div class="wrap">
@@ -286,8 +286,9 @@ footer{color:var(--mut);font-size:13px;padding:24px max(5vw,16px);border-top:1px
     <tr><td><span class="dot" style="background:#4fb3e8"></span>In preparation</td><td>Someone is writing or collecting it.</td></tr>
     <tr><td><span class="dot" style="background:#2a6fdb"></span>Submitted</td><td>It has been handed in to the ER / Employer and you are waiting.</td></tr>
     <tr><td><span class="dot" style="background:#8a63d2"></span>Under review</td><td>The ER / Employer has confirmed they are reviewing it.</td></tr>
-    <tr><td><span class="dot" style="background:#ff7a1a"></span>Comments to address</td><td>It came back with comments that need a reply or a new revision.</td></tr>
-    <tr><td><span class="dot" style="background:#2e9e5b"></span>Accepted</td><td>It has been formally accepted or approved.</td></tr>
+    <tr><td><span class="dot" style="background:#ff7a1a"></span>Comments to address (Code 3)</td><td>It came back rejected or with comments that need a new revision (ER Code 3).</td></tr>
+    <tr><td><span class="dot" style="background:#8fd19e"></span>Accepted with comments (Code 2)</td><td>Accepted with comments (ER Code 2). Enough to pass a design gate; the comments still need closing.</td></tr>
+    <tr><td><span class="dot" style="background:#2e9e5b"></span>Accepted (Code 1)</td><td>Formally accepted or approved (ER Code 1). Needed for the Final gate.</td></tr>
     <tr><td><span class="dot" style="background:#cfd6de"></span>Not applicable</td><td>It does not apply to this package, or another document covers it. Write the reason in My notes.</td></tr>
   </table>
   <h3>Saved, and how to undo</h3>
@@ -304,7 +305,7 @@ footer{color:var(--mut);font-size:13px;padding:24px max(5vw,16px);border-top:1px
     <li>Handed in: set <b>Submitted</b>, add the <b>document ref</b> and <b>Revision</b>. The submission date fills in by itself.</li>
     <li>ER confirms review: set <b>Under review</b>.</li>
     <li>Comments come back: set <b>Comments to address</b> and write what was asked in <b>My notes</b>. Resubmit with the next revision and set <b>Submitted</b> again.</li>
-    <li>Accepted: set <b>Accepted</b>. The acceptance date fills in by itself. The green part of the progress bar grows.</li>
+    <li>Code 2 comes back: set <b>Accepted with comments</b> and note the comments to close. Code 1 comes back: set <b>Accepted</b>. The acceptance date fills in by itself. The green part of the progress bar grows.</li>
   </ol>
   <p>The bottom of each deliverable page also lists the last few changes you made, with date and time, so you can see its history.</p>
 </section>
@@ -324,8 +325,36 @@ footer{color:var(--mut);font-size:13px;padding:24px max(5vw,16px);border-top:1px
   </div>
 </section>
 
+<section id="gate">
+  <h2><span class="num">8</span>CMC1 Gate: review codes for each work package</h2>
+  <p>The <b>CMC1 Gate</b> tab shows the Gate 1 and Gate 2 review status of each System Assurance deliverable, for each CMC1 work package: SRS-G01, Viaduct, Noise &amp; Vibration, Stations V001 to V006 and Depot, with the design consultant for each. It starts from the "CMC1 Gate" sheet of the team's PML SA and RM Deliverables workbook.</p>
+  <div class="pair">
+    <figure class="shot"><img src="manual/img/14-gate.png" alt="CMC1 Gate tab with totals and work packages" loading="lazy"></figure>
+    <div>
+      <ol class="call">
+        <li><b>Totals</b>How many submissions are required across all work packages, and how many are at Code 1, Code 2 and Code 3.</li>
+        <li><b>One tile per work package</b>The bar shows its split by code. The figure on the right is Code 1 or 2 out of required. Tap a tile to see only that work package as a list.</li>
+        <li><b>Code 3 only</b>Shows only the items still at Code 3, the ones that block the gate.</li>
+      </ol>
+      <div class="tip"><b>What counts as required</b>Cells marked N/A, Duplicate, Sub-items or "See item" are not counted, the same as in the sheet.</div>
+    </div>
+  </div>
+  <h3>Updating a code</h3>
+  <div class="pair">
+    <figure class="shot"><img src="manual/img/15-gate-cell.png" alt="Updating one work package's review code" loading="lazy"></figure>
+    <div>
+      <ol class="steps">
+        <li>Tap the cell (or the item, in a single work package list).</li>
+        <li>Pick the new <b>Review code</b>: Code 1, Code 2, Code 3, Under review or Not submitted.</li>
+        <li>Add the date, revision, document ref and any notes, then tap <b>Save</b>.</li>
+      </ol>
+      <p>Changed cells get a dashed outline so you can see what you updated. <b>Back to sheet value</b> undoes your change for that cell. Gate changes are included in <b>Back up my updates</b>, and <b>Export Gate status to Excel</b> in the menu gives a sheet in the same layout, a summary per work package, and a list of your changes.</p>
+    </div>
+  </div>
+</section>
+
 <section id="key">
-  <h2><span class="num">8</span>What the codes and short forms mean</h2>
+  <h2><span class="num">9</span>What the codes and short forms mean</h2>
   <div class="pair">
     <figure class="shot"><img src="manual/img/09-key.png" alt="Key and abbreviations panel" loading="lazy"></figure>
     <div>
@@ -360,7 +389,7 @@ footer{color:var(--mut);font-size:13px;padding:24px max(5vw,16px);border-top:1px
 </section>
 
 <section id="data">
-  <h2><span class="num">9</span>Export, back up and move your updates</h2>
+  <h2><span class="num">10</span>Export, back up and move your updates</h2>
   <p class="lead">Open the menu <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span> at the top right.</p>
   <div class="pair">
     <figure class="shot"><img src="manual/img/11-menu.png" alt="Data menu" loading="lazy"></figure>
@@ -385,36 +414,37 @@ footer{color:var(--mut);font-size:13px;padding:24px max(5vw,16px);border-top:1px
 </section>
 
 <section id="computer">
-  <h2><span class="num">10</span>Using it on a computer</h2>
+  <h2><span class="num">11</span>Using it on a computer</h2>
   <figure class="shot" style="max-width:900px"><img src="manual/img/13-desktop.png" alt="The app on a wide screen" loading="lazy"><figcaption>On a wider screen the cards sit side by side, and everything else works the same.</figcaption></figure>
   <p>On a computer you can type in the search box straight away, and press <b>Esc</b> to close any panel.</p>
 </section>
 
 <section id="faq">
-  <h2><span class="num">11</span>Problems and questions</h2>
-  <div class="faq"><h3>I made changes on my phone but my laptop doesn't show them.</h3><p>That's expected: each device keeps its own updates. Use <b>Back up</b> on the phone and <b>Restore</b> on the laptop (section 9).</p></div>
+  <h2><span class="num">12</span>Problems and questions</h2>
+  <div class="faq"><h3>I made changes on my phone but my laptop doesn't show them.</h3><p>That's expected: each device keeps its own updates. Use <b>Back up</b> on the phone and <b>Restore</b> on the laptop (section 10).</p></div>
   <div class="faq"><h3>The app still shows an old title or old screens.</h3><p>Close the app completely and open it again while you have internet; it updates itself and reloads once. You can check the version at the bottom of the menu. If it is still old, remove the app from your home screen and install it again from the web address. Your updates are kept as long as you use the same browser.</p></div>
   <div class="faq"><h3>The list is empty or shows fewer items than expected.</h3><p>A search, filter or package button is still on. Clear the search box, choose <b>All packages</b>, and use <b>Filters → Reset</b>.</p></div>
   <div class="faq"><h3>Export to Excel says it needs a connection.</h3><p>The Excel feature downloads a helper the first time. Connect once and try again, or use <b>Export to CSV</b>, which works offline and opens in Excel too.</p></div>
   <div class="faq"><h3>I saved the wrong thing.</h3><p>Tap <b>Undo</b> on the message at the bottom straight after saving. Later, open the deliverable, correct the fields and save again, or use <b>Clear my updates</b> for that one deliverable.</p></div>
   <div class="faq"><h3>Will clearing my browser history delete my updates?</h3><p>Clearing "site data" or "cookies and site data" for this site will. Ordinary history clearing usually does not. Keep a recent backup to be safe.</p></div>
-  <div class="faq"><h3>A deliverable or clause looks wrong.</h3><p>The list comes from the PML SA Deliverables Register v1 (CMC1 + STC). Tell the System Assurance Unit which ID (DL-number) and what is wrong, so the register and the app can be corrected together.</p></div>
+  <div class="faq"><h3>A deliverable or clause looks wrong.</h3><p>The list comes from the PML SA Deliverables Register v1.2 (CMC1 + STC). Tell the System Assurance Unit which ID (DL-number) and what is wrong, so the register and the app can be corrected together.</p></div>
   <div class="faq"><h3>Is it safe to use offline on site?</h3><p>Yes. Once it has been opened with internet, everything except the Excel export works without a signal, and your changes are saved immediately.</p></div>
 </section>
 
 <section id="quick">
-  <h2><span class="num">12</span>Quick reference card</h2>
+  <h2><span class="num">13</span>Quick reference card</h2>
   <div class="qr">
     <div><b>Find</b>Type in Search, tap a package, or use Filters. Tap a status colour to show only that status.</div>
     <div><b>Update</b>Tap the card → pick a Status → add dates and ref → <b>Save</b>. Undo is on the message that appears.</div>
     <div><b>Late items</b>Orange dates are overdue. Filters → Overdue only.</div>
     <div><b>Stage line</b>Filled = first version due (O / OD). Ring = update due (U). Grey = nothing due.</div>
     <div><b>Big picture</b>Summary tab: progress by document, stage, type and preparer.</div>
+    <div><b>Gate status</b>CMC1 Gate tab: Code 1/2/3 per work package. Tap a cell to update.</div>
     <div><b>Share and protect</b>Menu → Export to Excel to share. Back up weekly. Restore to move to another device.</div>
   </div>
 </section>
 
 </div></main>
-<footer><div class="wrap">Deliverables Track &amp; Monitor · User Manual for app version 6, December 2026 · Data source: PML SA Deliverables Register v1 (CMC1 + STC). Screens show example entries for illustration.</div></footer>
+<footer><div class="wrap">Deliverables Track &amp; Monitor · User Manual for app version 7, December 2026 · Data source: PML SA Deliverables Register v1.2 (CMC1 + STC) and the CMC1 Gate sheet. Screens show example entries for illustration.</div></footer>
 </body>
 </html>

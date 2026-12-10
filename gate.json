@@ -1,0 +1,1503 @@
+{
+"title": "CMC1 Summary Status for Gate 1 & Gate 2 (Viaduct, SRS-G01, N&V, Stations, Depot)",
+"source": "PML SA and RM Deliverables.xlsx",
+"wps": [
+{
+"id": "SRS-G01",
+"gate": "Gate 1, 2",
+"by": "H&T, AIS"
+},
+{
+"id": "Viaduct",
+"gate": "Gate 1",
+"by": "H&T, TYLIN, AIS, SMHB"
+},
+{
+"id": "Noise & Vibration",
+"gate": "Gate 1",
+"by": "UTMS"
+},
+{
+"id": "Station V001",
+"gate": "Gate 1",
+"by": "TYLIN"
+},
+{
+"id": "Station V002",
+"gate": "Gate 1",
+"by": "TYLIN"
+},
+{
+"id": "Station V003",
+"gate": "Gate 1",
+"by": "SMHB"
+},
+{
+"id": "Station V004",
+"gate": "Gate 1",
+"by": "SMHB"
+},
+{
+"id": "Station V005",
+"gate": "Gate 1",
+"by": "SMHB"
+},
+{
+"id": "Station V006",
+"gate": "Gate 1",
+"by": "TYLIN"
+},
+{
+"id": "Depot",
+"gate": "Gate 1",
+"by": "AIS"
+}
+],
+"items": [
+{
+"no": "1",
+"name": "Operational Hazard Log",
+"codes": [
+{
+"c": "Code 1"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+}
+]
+},
+{
+"no": "2",
+"name": "Design Verification and Validation Report",
+"codes": [
+{
+"c": "Code 1"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 2"
+},
+{
+"c": "Code 3"
+}
+]
+},
+{
+"no": "3",
+"name": "Preliminary Hazard Analysis Report",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+}
+]
+},
+{
+"no": "4",
+"name": "Interface Hazard Analysis Report",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+}
+],
+"rem": "Superseeded by Linewide Submission."
+},
+{
+"no": "5",
+"name": "System Hazard Analysis Report",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+}
+]
+},
+{
+"no": "6",
+"name": "Operation & Support Hazard Analysis Report",
+"codes": [
+{
+"c": "Code 1"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+}
+]
+},
+{
+"no": "7",
+"name": "Deterministic Safety Assessment Report",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+}
+]
+},
+{
+"no": "8",
+"name": "Quantitative Risk Assessment & Fault / Event Tree Analysis Report",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+}
+]
+},
+{
+"no": "9",
+"name": "System Safety Report",
+"codes": [
+{
+"c": "Code 1"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+}
+]
+},
+{
+"no": "10",
+"name": "SIL Assessment Report",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+}
+]
+},
+{
+"no": "11",
+"name": "Safety Critical Items List & records",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+}
+]
+},
+{
+"no": "12",
+"name": "RAM Analysis Report:",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Sub-items"
+},
+{
+"c": "Sub-items"
+},
+{
+"c": "Sub-items"
+},
+{
+"c": "Sub-items"
+},
+{
+"c": "Sub-items"
+},
+{
+"c": "Sub-items"
+},
+{
+"c": "Sub-items"
+}
+]
+},
+{
+"no": "14",
+"name": "Environmental Control System (ECS)",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+}
+],
+"of": "12"
+},
+{
+"no": "15",
+"name": "Fire Detection & Protection System (FDPS)",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+}
+],
+"of": "12"
+},
+{
+"no": "16",
+"name": "Electrical System (ES)",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+}
+],
+"of": "12"
+},
+{
+"no": "16a",
+"name": "Uninterrupted Power Supply System (UPS)",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "See item 16"
+},
+{
+"c": "See item 16"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "See item 16"
+},
+{
+"c": "See item 16"
+}
+],
+"of": "12"
+},
+{
+"no": "17",
+"name": "Dewatering & Drainage (Cold Water and Plumbing System)",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+}
+],
+"of": "12"
+},
+{
+"no": "18",
+"name": "Electronic Access Control (EAC)",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+}
+],
+"of": "12"
+},
+{
+"no": "19",
+"name": "Bulding Management System (BMS)",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+}
+],
+"of": "12"
+},
+{
+"no": "20",
+"name": "Lift & Ecalator",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+}
+],
+"of": "12"
+},
+{
+"no": "21",
+"name": "Failure Mode Effects and Criticality Analysis Report",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 1",
+"n": "R00 12/8/2026"
+},
+{
+"c": "Sub-items"
+},
+{
+"c": "Sub-items"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Sub-items"
+},
+{
+"c": "Sub-items"
+}
+]
+},
+{
+"no": "23",
+"name": "Environmental Control System (ECS)",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "See item 21"
+},
+{
+"c": "See item 21"
+},
+{
+"c": "See item 21"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 1"
+}
+],
+"of": "21"
+},
+{
+"no": "24",
+"name": "Fire Detection & Protection System (FDPS)",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "See item 21"
+},
+{
+"c": "See item 21"
+},
+{
+"c": "See item 21"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 1"
+}
+],
+"of": "21"
+},
+{
+"no": "25",
+"name": "Electrical System (ES)",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "See item 21"
+},
+{
+"c": "See item 21"
+},
+{
+"c": "See item 21"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 1"
+}
+],
+"of": "21"
+},
+{
+"no": "26",
+"name": "Dewatering & Drainage (Cold Water and Plumbing System)",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "See item 21"
+},
+{
+"c": "See item 21"
+},
+{
+"c": "See item 21"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 1"
+}
+],
+"of": "21"
+},
+{
+"no": "27",
+"name": "Electronic Access Control (EAC)",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "See item 21"
+},
+{
+"c": "See item 21"
+},
+{
+"c": "See item 21"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 1"
+}
+],
+"of": "21"
+},
+{
+"no": "28",
+"name": "Bulding Management System (BMS)",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "See item 21"
+},
+{
+"c": "See item 21"
+},
+{
+"c": "See item 21"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 1"
+}
+],
+"of": "21"
+},
+{
+"no": "29",
+"name": "Lift & Ecalator",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "N/A"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "See item 21"
+},
+{
+"c": "See item 21"
+},
+{
+"c": "See item 21"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 1"
+}
+],
+"of": "21"
+},
+{
+"no": "30",
+"name": "RAM Demonstration Report",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+}
+]
+},
+{
+"no": "31",
+"name": "Maintainability Demonstration Report",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+}
+]
+},
+{
+"no": "32",
+"name": "ISA Plan",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+}
+],
+"rem": "Resubmitted for Code 1. Submission by ISA Consultant"
+},
+{
+"no": "33",
+"name": "ISA Report",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+}
+],
+"rem": "Resubmitted for Code 1. Submission by ISA Consultant"
+},
+{
+"no": "34",
+"name": "Software Verification and Validation Reports",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+}
+]
+},
+{
+"no": "35",
+"name": "Software Release Notes",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+}
+]
+},
+{
+"no": "36",
+"name": "Software Audit and Assessment Reports",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+}
+]
+},
+{
+"no": "37",
+"name": "System Assurance Review Records",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 1"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+},
+{
+"c": "Code 3"
+}
+]
+},
+{
+"no": "38",
+"name": "SIL Assessment Report (same as item 10)",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "Duplicate"
+},
+{
+"c": "Duplicate"
+},
+{
+"c": "Duplicate"
+},
+{
+"c": "Duplicate"
+},
+{
+"c": "Duplicate"
+},
+{
+"c": "Duplicate"
+},
+{
+"c": "Duplicate"
+},
+{
+"c": "Duplicate"
+},
+{
+"c": "Duplicate"
+}
+],
+"rem": "Duplicate Item (Item 10)"
+},
+{
+"no": "39",
+"name": "Independent Software Assessment Plan (for safety-related software) (same as item 32)",
+"codes": [
+{
+"c": "N/A"
+},
+{
+"c": "Duplicate"
+},
+{
+"c": "Duplicate"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+},
+{
+"c": "N/A",
+"n": "Not required for Gate 1"
+}
+],
+"rem": "Duplicate Item (Item 32)"
+}
+]
+}

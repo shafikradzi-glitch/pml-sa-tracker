@@ -9,10 +9,15 @@ const STATUS = [
   ['Submitted', '#2a6fdb'],
   ['Under review', '#8a63d2'],
   ['Comments to address', '#ff7a1a'],
+  ['Accepted with comments', '#8fd19e'],
   ['Accepted', '#2e9e5b'],
   ['Not applicable', '#cfd6de']
 ];
-const DONE = new Set(['Submitted', 'Under review', 'Accepted', 'Not applicable']);
+const DONE = new Set(['Submitted', 'Under review', 'Accepted with comments', 'Accepted', 'Not applicable']);
+const OK = new Set(['Accepted with comments', 'Accepted']);
+const SLBL = { 'Comments to address': 'Comments to address (Code 3)', 'Accepted with comments': 'Accepted with comments (Code 2)', 'Accepted': 'Accepted (Code 1)' };
+const sl = s => SLBL[s] || s;
+const REVIEW = [['Code 1', 'Approved / accepted. Shown as "Accepted" in the deliverables list. Needed for the Final gate.'], ['Code 2', 'Accepted with comments. Shown as "Accepted with comments". Minimum to pass a design gate (STC GS G17.1.6.12).'], ['Code 3', 'Rejected or not accepted: revise and resubmit. Shown as "Comments to address".']];
 const COL = Object.fromEntries(STATUS);
 const CODES = [['O', 'Original (first) submission'], ['U', 'Updated submission (revision of an earlier one)'], ['OD', 'On demand: submit when the Employer / ER asks'], ['O/U', 'Original or update, depending on what has been submitted before'], ['–', 'Not required at this stage']];
 const GLOSS = {
@@ -44,7 +49,8 @@ function openLegend() {
     <h3 class="kh">Submission codes in the stage boxes</h3><dl class="kv">${keyRows(CODES)}</dl>
     <h3 class="kh">Line diagram on each card</h3><dl class="kv"><dt>Filled stop</dt><dd>An original (O) or on-demand (OD) submission is due at that stage</dd><dt>Ring</dt><dd>An updated (U) submission is due at that stage</dd><dt>Grey stop</dt><dd>Nothing due at that stage</dd></dl>
     <h3 class="kh">Design stages</h3><dl class="kv">${keyRows(STAGE_KEY)}</dl>
-    <h3 class="kh">Statuses</h3><dl class="kv">${STATUS.map(([s, c]) => `<dt><span class="dot" style="background:${c}"></span></dt><dd>${esc(s)}</dd>`).join('')}<dt>Overdue</dt><dd>Planned submission date has passed and it is not yet submitted, accepted or N/A</dd></dl>
+    <h3 class="kh">ER review codes</h3><dl class="kv">${keyRows(REVIEW)}</dl>
+    <h3 class="kh">Statuses</h3><dl class="kv">${STATUS.map(([s, c]) => `<dt><span class="dot" style="background:${c}"></span></dt><dd>${esc(sl(s))}</dd>`).join('')}<dt>Overdue</dt><dd>Planned submission date has passed and it is not yet submitted, accepted or N/A</dd></dl>
     <h3 class="kh">Abbreviations</h3><dl class="kv">${keyRows(Object.entries(GLOSS).sort((a, b) => a[0].localeCompare(b[0])))}</dl>
   </div>`;
   $('#menu').showModal();
@@ -98,21 +104,22 @@ function counts(arr) {
 }
 
 function trackHTML(c, total) {
-  return STATUS.map(([s, col]) => c[s] ? `<i style="width:${(c[s] / total * 100).toFixed(2)}%;background:${col}" title="${esc(s)}: ${c[s]}"></i>` : '').join('');
+  return STATUS.map(([s, col]) => c[s] ? `<i style="width:${(c[s] / total * 100).toFixed(2)}%;background:${col}" title="${esc(sl(s))}: ${c[s]}"></i>` : '').join('');
 }
 
 function renderBand() {
   const pool = DATA.filter(d => F.pkg === 'All' || d.pkg === F.pkg);
   const c = counts(pool), n = pool.length || 1;
   const late = pool.filter(isLate).length;
-  const open = pool.length - c['Accepted'] - c['Not applicable'];
+  const acc = c['Accepted'] + c['Accepted with comments'];
+  const open = pool.length - acc - c['Not applicable'];
   $('#figs').innerHTML = `
     <div class="fig"><b>${pool.length}</b><span>Deliverables</span></div>
     <div class="fig"><b>${open}</b><span>Still open</span></div>
-    <div class="fig"><b>${Math.round(c['Accepted'] / n * 100)}%</b><span>Accepted</span></div>
+    <div class="fig"><b>${Math.round(acc / n * 100)}%</b><span>Accepted (Code 1 or 2)</span></div>
     <div class="fig ${late ? 'late' : ''}"><b>${late}</b><span>Overdue</span></div>`;
   $('#track').innerHTML = trackHTML(c, n);
-  $('#legend').innerHTML = STATUS.map(([s, col]) => `<button data-s="${esc(s)}"><span class="dot" style="background:${col}"></span>${esc(s)} ${c[s]}</button>`).join('');
+  $('#legend').innerHTML = STATUS.map(([s, col]) => `<button data-s="${esc(s)}"><span class="dot" style="background:${col}"></span>${esc(sl(s))} ${c[s]}</button>`).join('');
   const pk = ['All', ...new Set(DATA.map(d => d.pkg))];
   $('#pkgs').innerHTML = pk.map(p => `<button class="chip" aria-pressed="${F.pkg === p}" data-p="${esc(p)}">${p === 'All' ? 'All packages' : esc(p)}</button>`).join('');
 }
@@ -126,7 +133,7 @@ function cardHTML(d) {
     <h3>${esc(d.name)}</h3>
     <div class="src">${esc(d.doc)} · ${esc(d.clause)}</div>
     <div class="line">${line}</div>
-    <div class="foot"><span class="pill"><span class="dot" style="background:${COL[s]}"></span>${esc(s)}</span>${dt}</div>
+    <div class="foot"><span class="pill"><span class="dot" style="background:${COL[s]}"></span>${esc(sl(s))}</span>${dt}</div>
   </button>`;
 }
 
@@ -144,14 +151,14 @@ function group(by, label) {
   pool.forEach(d => { const k = by(d); if (k == null) return; [].concat(k).forEach(kk => { if (!m.has(kk)) m.set(kk, []); m.get(kk).push(d); }); });
   return `<div class="sec"><h2>${label}</h2>${[...m].map(([k, arr]) => {
     const c = counts(arr);
-    return `<div class="row"><div class="t"><span>${esc(k)}</span><span class="num">${c['Accepted']}/${arr.length}</span></div><div class="minitrack" style="grid-column:1/-1">${trackHTML(c, arr.length)}</div></div>`;
+    return `<div class="row"><div class="t"><span>${esc(k)}</span><span class="num">${c['Accepted'] + c['Accepted with comments']}/${arr.length}</span></div><div class="minitrack" style="grid-column:1/-1">${trackHTML(c, arr.length)}</div></div>`;
   }).join('') || '<div class="empty">Nothing to show</div>'}</div>`;
 }
 
 function renderSum() {
   const stageKeys = d => d.st.map((v, i) => v ? STAGE_FULL[i] : null).filter(Boolean);
   $('#vSum').innerHTML =
-    `<p class="count"><button class="lnk" id="keyLink2">Key and abbreviations</button></p><p class="count">Counts follow the search and filters above. Figures on the right are accepted out of total.</p>` +
+    `<p class="count"><button class="lnk" id="keyLink2">Key and abbreviations</button></p><p class="count">Counts follow the search and filters above. Figures on the right are accepted (Code 1 or 2) out of total.</p>` +
     group(d => d.doc, 'By source document') +
     group(stageKeys, 'By design stage (submission due)') +
     group(d => d.type, 'By type') +
@@ -160,14 +167,116 @@ function renderSum() {
 
 function render() {
   renderBand();
-  if (view === 'list') renderList(); else renderSum();
+  if (view === 'list') renderList(); else if (view === 'gate') renderGate(); else renderSum();
+}
+
+/* ---------- CMC1 gate status per work package ---------- */
+const GKEY = 'saTracker.gate.v1';
+let GATE = null, GE = {}, GW = 'All', G3 = false;
+try { GE = JSON.parse(localStorage.getItem(GKEY) || '{}') || {}; } catch (e) { GE = {}; }
+const saveG = () => { try { localStorage.setItem(GKEY, JSON.stringify(GE)); } catch (e) { toast('Could not save on this device'); } };
+const GCODES = [['Code 1', '#2e9e5b'], ['Code 2', '#8fd19e'], ['Code 3', '#ff7a1a'], ['Under review', '#8a63d2'], ['Not submitted', '#9aa8b8']];
+const GCOL = Object.fromEntries(GCODES);
+const GREQ = new Set(GCODES.map(c => c[0]));
+const gk = (no, w) => `${no}|${w}`;
+const gval = (it, i) => { const base = it.codes[i] || { c: 'N/A' }; const e = GE[gk(it.no, GATE.wps[i].id)]; return e ? { ...base, ...e, base: base.c } : { ...base, base: base.c }; };
+const gshort = c => c.startsWith('Code ') ? c.replace('Code ', 'C') : c === 'Under review' ? 'Rev' : c === 'Not submitted' ? 'Not sub.' : c === 'Sub-items' ? 'Sub' : c.startsWith('See item') ? '→ ' + c.split(' ').pop() : c === 'Duplicate' ? 'Dup' : '–';
+function gcount(i) {
+  const c = Object.fromEntries(GCODES.map(x => [x[0], 0])); let req = 0;
+  GATE.items.forEach(it => { const v = gval(it, i).c; if (GREQ.has(v)) { c[v]++; req++; } });
+  return { c, req };
+}
+function gbar(c, req) { return GCODES.map(([s, col]) => c[s] ? `<i style="width:${(c[s] / req * 100).toFixed(2)}%;background:${col}" title="${esc(s)}: ${c[s]}"></i>` : '').join(''); }
+function gItems() {
+  const q = F.q.toLowerCase().split(/\s+/).filter(Boolean);
+  return GATE.items.filter(it => {
+    if (q.length && !q.every(w => (it.no + ' ' + it.name + ' ' + (it.rem || '')).toLowerCase().includes(w))) return false;
+    if (G3) { const idx = GW === 'All' ? GATE.wps.map((_, i) => i) : [GATE.wps.findIndex(w => w.id === GW)]; return idx.some(i => gval(it, i).c === 'Code 3'); }
+    return true;
+  });
+}
+function renderGate() {
+  const el = $('#vGate');
+  if (!GATE) { el.innerHTML = '<div class="empty">Gate status is loading. Open the app once while online.</div>'; return; }
+  const tot = Object.fromEntries(GCODES.map(x => [x[0], 0])); let treq = 0;
+  const per = GATE.wps.map((w, i) => { const r = gcount(i); GCODES.forEach(([s]) => tot[s] += r.c[s]); treq += r.req; return r; });
+  const pct = v => treq ? Math.round(v / treq * 100) : 0;
+  const wcards = GATE.wps.map((w, i) => { const { c, req } = per[i]; return `<button class="wpc" data-gw="${esc(w.id)}" aria-pressed="${GW === w.id}">
+      <span class="t"><b>${esc(w.id)}</b><span class="num">${c['Code 1'] + c['Code 2']}/${req}</span></span>
+      <span class="minitrack">${gbar(c, req)}</span><small>${esc(w.gate)} · ${esc(w.by)}</small></button>`; }).join('');
+  const items = gItems();
+  let body;
+  if (GW === 'All') {
+    body = `<div class="gtw"><table class="gt"><thead><tr><th>Item</th>${GATE.wps.map(w => `<th><button class="lnk" data-gw="${esc(w.id)}">${esc(w.id.replace('Station ', ''))}</button></th>`).join('')}</tr></thead><tbody>
+      ${items.map(it => `<tr class="${it.of ? 'sub' : ''}"><th>${esc(it.no)} ${esc(it.name)}${it.rem ? `<small>${esc(it.rem)}</small>` : ''}</th>${GATE.wps.map((w, i) => { const v = gval(it, i); const ed = GE[gk(it.no, w.id)]; return `<td><button class="gcell ${GREQ.has(v.c) ? 'req' : ''} ${ed ? 'ed' : ''}" data-gc="${esc(gk(it.no, w.id))}" style="${GCOL[v.c] ? `--c:${GCOL[v.c]}` : ''}" title="${esc(w.id)}: ${esc(v.c)}${v.n ? ' · ' + esc(v.n) : ''}">${esc(gshort(v.c))}</button></td>`; }).join('')}</tr>`).join('')}
+    </tbody></table></div>`;
+  } else {
+    const i = GATE.wps.findIndex(w => w.id === GW), w = GATE.wps[i];
+    body = `<div class="sec"><h2>${esc(w.id)}</h2><p class="count">${esc(w.gate)} · ${esc(w.by)} · <button class="lnk" data-gw="All">Back to all work packages</button></p>
+      ${items.map(it => { const v = gval(it, i); const ed = GE[gk(it.no, w.id)]; return `<button class="gitem ${it.of ? 'sub' : ''}" data-gc="${esc(gk(it.no, w.id))}"><span><b>${esc(it.no)}</b> ${esc(it.name)}${v.n || ed?.date ? `<small>${esc([ed?.date ? fmtD(ed.date) : '', v.n || ''].filter(Boolean).join(' · '))}</small>` : ''}</span><span class="pill">${GCOL[v.c] ? `<span class="dot" style="background:${GCOL[v.c]}"></span>` : ''}${esc(v.c)}${ed ? ' ✎' : ''}</span></button>`; }).join('') || '<div class="empty">Nothing matches</div>'}</div>`;
+  }
+  el.innerHTML = `<p class="count"><span>${esc(GATE.title)}. Starting values from ${esc(GATE.source)}; tap any cell to update it. <button class="lnk" id="keyLink3">Review codes</button></span></p>
+    <div class="sec"><h2>All CMC1 work packages</h2>
+      <div class="gfig"><div><b>${treq}</b><span>Required</span></div><div><b>${tot['Code 1']}</b><span>Code 1 (${pct(tot['Code 1'])}%)</span></div><div><b>${tot['Code 2']}</b><span>Code 2</span></div><div><b class="o">${tot['Code 3']}</b><span>Code 3</span></div><div><b>${tot['Under review'] + tot['Not submitted']}</b><span>Under review or not submitted</span></div></div>
+      <div class="minitrack" style="height:12px">${gbar(tot, treq || 1)}</div>
+      <div class="legend gl">${GCODES.map(([s, c]) => `<span><span class="dot" style="background:${c}"></span>${esc(s)}</span>`).join('')}</div></div>
+    <div class="wps">${wcards}</div>
+    <p class="count"><span>Figures on each work package are Code 1 or 2 out of required. ${items.length} of ${GATE.items.length} items shown.</span><button class="fb" id="g3" aria-pressed="${G3}">${G3 ? 'Showing Code 3 only' : 'Code 3 only'}</button></p>
+    ${body}`;
+}
+function openCell(key) {
+  const [no, wid] = key.split('|'); const it = GATE.items.find(x => x.no === no); const i = GATE.wps.findIndex(w => w.id === wid); const w = GATE.wps[i];
+  const v = gval(it, i), e = GE[key] || {};
+  const opts = [...new Set([...GCODES.map(c => c[0]), 'N/A', v.base])];
+  const hist = (e.hist || []).slice(-6).reverse().map(h => `<li>${new Date(h.t).toLocaleString()} · ${esc(h.m)}</li>`).join('');
+  $('#dlg').innerHTML = `<div class="sh"><div style="flex:1"><div class="meta"><span class="id">Item ${esc(no)}</span><span class="pk">CMC1</span><span>${esc(w.id)} · ${esc(w.gate)}</span></div><h2 style="margin-top:4px">${esc(it.name)}</h2></div><button class="x" data-close aria-label="Close">×</button></div>
+    <div class="sb"><dl class="kv"><dt>Work package</dt><dd>${esc(w.id)} (${esc(w.by)})</dd><dt>Sheet value</dt><dd>${esc(v.base)}${it.codes[i]?.n ? ' · ' + esc(it.codes[i].n) : ''}</dd>${it.of ? `<dt>Part of</dt><dd>Item ${esc(it.of)}</dd>` : ''}${it.rem ? `<dt>Remarks</dt><dd>${esc(it.rem)}</dd>` : ''}</dl>
+    <form class="frm" id="gf">
+      <label class="w">Review code<select name="c">${opts.map(o => `<option ${o === v.c ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>
+      <label>Date of code / submission<input type="date" name="date" value="${esc(e.date || '')}"></label>
+      <label>Revision<input name="revn" value="${esc(e.revn || '')}" placeholder="e.g. R01"></label>
+      <label class="w">Submission / document ref<input name="ref" value="${esc(e.ref || '')}"></label>
+      <label class="w">Notes<textarea name="note" placeholder="Comments to close, resubmission plan">${esc(e.note || '')}</textarea></label>
+    </form>
+    <div class="acts"><button class="btn p" id="gSave">Save</button><button class="btn" data-close>Cancel</button>${GE[key] ? '<button class="btn d" id="gReset">Back to sheet value</button>' : ''}</div>
+    ${hist ? `<ul class="hist">${hist}</ul>` : ''}</div>`;
+  $('#dlg').dataset.gk = key; $('#dlg').dataset.id = '';
+  $('#dlg').showModal();
+}
+function saveCell() {
+  const key = $('#dlg').dataset.gk; const [no, wid] = key.split('|');
+  const it = GATE.items.find(x => x.no === no); const i = GATE.wps.findIndex(w => w.id === wid);
+  const fd = new FormData($('#gf')); const prev = GE[key] ? JSON.parse(JSON.stringify(GE[key])) : null;
+  const n = { ...(GE[key] || {}) }; const ch = [];
+  for (const [k, v] of fd) { const val = String(v).trim(); const cur = k === 'c' ? gval(it, i).c : (n[k] || ''); if (cur !== val) { ch.push(k === 'c' ? `Code → ${val}` : k === 'revn' ? 'revision' : k); n[k] = val; } }
+  if (!ch.length) { $('#dlg').close(); return; }
+  if (!n.c) n.c = gval(it, i).c;
+  n.ts = Date.now(); n.hist = [...(n.hist || []), { t: n.ts, m: ch.join(', ') }].slice(-20);
+  GE[key] = n; saveG();
+  undo = () => { if (prev) GE[key] = prev; else delete GE[key]; saveG(); render(); };
+  $('#dlg').close(); render(); toast(`Item ${no} · ${wid} saved`, true);
+}
+async function exportGate() {
+  if (!GATE) return toast('Gate status not loaded yet');
+  toast('Preparing Excel file…');
+  const rows = GATE.items.map(it => { const r = { Item: it.no, Deliverable: it.name, 'Part of item': it.of || '' }; GATE.wps.forEach((w, i) => { const v = gval(it, i); const e = GE[gk(it.no, w.id)]; r[w.id] = v.c + (e && e.date ? ` (${e.date})` : ''); }); r.Remarks = it.rem || ''; return r; });
+  const sum = GATE.wps.map((w, i) => { const { c, req } = gcount(i); return { 'Work package': w.id, Gate: w.gate, Consultant: w.by, Required: req, ...c, 'Code 1 or 2 %': req ? Math.round((c['Code 1'] + c['Code 2']) / req * 100) : 0 }; });
+  const notes = Object.entries(GE).map(([k, e]) => { const [no, w] = k.split('|'); return { Item: no, 'Work package': w, Code: e.c || '', Date: e.date || '', Revision: e.revn || '', Ref: e.ref || '', Notes: e.note || '', 'Last updated': e.ts ? new Date(e.ts).toLocaleString() : '' }; });
+  try {
+    await loadXLSX();
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Gate status');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sum), 'Summary');
+    if (notes.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(notes), 'My changes');
+    XLSX.writeFile(wb, `CMC1-gate-status-${stamp()}.xlsx`); toast('Excel file saved');
+  } catch (e) { toast('Excel needs a connection the first time.'); }
 }
 
 /* ---------- detail sheet ---------- */
 function openDetail(id) {
   const d = DATA.find(x => x.id === id); if (!d) return;
   const e = ed(id);
-  const opt = (v, sel) => `<option ${v === sel ? 'selected' : ''}>${esc(v)}</option>`;
+  const opt = (v, sel) => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(sl(v))}</option>`;
   const hist = (e.hist || []).slice(-8).reverse().map(h => `<li>${new Date(h.t).toLocaleString()} · ${esc(h.m)}</li>`).join('');
   $('#dlg').innerHTML = `
     <div class="sh"><div style="flex:1"><div class="meta"><span class="id">${esc(d.id)}</span><span class="pk ${esc(d.pkg)}">${esc(d.pkg)}</span><span>${esc(d.type)}</span></div><h2 style="margin-top:4px">${esc(d.name)}</h2></div><button class="x" data-close aria-label="Close">×</button></div>
@@ -210,7 +319,7 @@ function saveDetail() {
   for (const [k, v] of fd) { const val = String(v).trim(); if ((n[k] || '') !== val) { changes.push(k === 'status' ? `Status → ${val}` : k); n[k] = val; } }
   if (!changes.length) { $('#dlg').close(); return; }
   if (n.status === 'Submitted' && !n.sub) n.sub = today();
-  if (n.status === 'Accepted' && !n.acc) n.acc = today();
+  if (OK.has(n.status) && !n.acc) n.acc = today();
   n.ts = Date.now();
   n.hist = [...(n.hist || []), { t: n.ts, m: changes.map(c => c === 'plan' ? 'planned date' : c === 'sub' ? 'submission date' : c === 'acc' ? 'acceptance date' : c === 'revn' ? 'revision' : c).join(', ') }].slice(-30);
   ED[id] = n; save();
@@ -225,7 +334,7 @@ function openFilters() {
   $('#flt').innerHTML = `
     <div class="sh"><h2>Filters</h2><button class="x" data-close aria-label="Close">×</button></div>
     <div class="sb"><form class="frm" id="ff">
-      ${sel('status', 'Status', STATUS.map(s => [s[0], s[0]]), F.status)}
+      ${sel('status', 'Status', STATUS.map(s => [s[0], sl(s[0])]), F.status)}
       ${sel('doc', 'Source document', uniq('doc').map(v => [v, v]), F.doc)}
       ${sel('stage', 'Due at stage', STAGE_FULL.map((s, i) => [i, s]), F.stage)}
       ${sel('type', 'Type', uniq('type').map(v => [v, v]), F.type)}
@@ -251,7 +360,7 @@ function rowsOut() {
     const r = { ID: d.id, Package: d.pkg, 'Source document': d.doc, 'Clause ref': d.clause, Deliverable: d.name, Type: d.type };
     STAGE_FULL.forEach((s, i) => r[s] = d.st[i]);
     Object.assign(r, { 'Due / trigger': d.due, 'Frequency / updates': d.freq, 'Responsible (prepares)': d.resp, 'Reviewer / acceptance': d.rev, 'Spec notes and gaps': d.notes,
-      Status: stOf(d), 'Planned submission': e.plan || '', 'Actual submission': e.sub || '', 'Accepted on': e.acc || '', Revision: e.revn || '', 'Submission ref': e.ref || d.ref || '', 'Action owner': e.owner || '', 'My notes': e.notes || '', Overdue: isLate(d) ? 'Yes' : '', 'Last updated': e.ts ? new Date(e.ts).toLocaleString() : '' });
+      Status: sl(stOf(d)), 'Planned submission': e.plan || '', 'Actual submission': e.sub || '', 'Accepted on': e.acc || '', Revision: e.revn || '', 'Submission ref': e.ref || d.ref || '', 'Action owner': e.owner || '', 'My notes': e.notes || '', Overdue: isLate(d) ? 'Yes' : '', 'Last updated': e.ts ? new Date(e.ts).toLocaleString() : '' });
     return r;
   });
 }
@@ -285,7 +394,7 @@ async function exportXLSX() {
     toast('Excel file saved');
   } catch (e) { toast('Excel needs a connection the first time. CSV works offline.'); }
 }
-function backup() { download(new Blob([JSON.stringify({ app: 'sa-tracker', v: 1, at: new Date().toISOString(), edits: ED }, null, 1)], { type: 'application/json' }), `SA-tracker-backup-${stamp()}.json`); }
+function backup() { download(new Blob([JSON.stringify({ app: 'sa-tracker', v: 2, at: new Date().toISOString(), edits: ED, gate: GE }, null, 1)], { type: 'application/json' }), `SA-tracker-backup-${stamp()}.json`); }
 function restore(file) {
   const r = new FileReader();
   r.onload = () => {
@@ -294,7 +403,9 @@ function restore(file) {
       if (typeof e !== 'object' || Array.isArray(e)) throw 0;
       const ids = new Set(DATA.map(d => d.id)); let n = 0;
       for (const [k, v] of Object.entries(e)) if (ids.has(k) && v && typeof v === 'object') { ED[k] = v; n++; }
-      save(); render(); toast(`Restored ${n} deliverables`);
+      let g = 0;
+      if (j.gate && typeof j.gate === 'object' && !Array.isArray(j.gate)) { for (const [k, v] of Object.entries(j.gate)) if (v && typeof v === 'object') { GE[k] = v; g++; } saveG(); }
+      save(); render(); toast(`Restored ${n} deliverables${g ? ` and ${g} gate entries` : ''}`);
     } catch (x) { toast('That file is not a tracker backup'); }
   };
   r.readAsText(file);
@@ -306,10 +417,11 @@ function openMenu() {
     <button data-a="key"><span>Key and abbreviations<small>What O, U, OD, the stage names and short forms mean</small></span></button>
     <button data-a="xlsx"><span>Export to Excel<small>Full register plus your status, dates and notes</small></span></button>
     <button data-a="csv"><span>Export to CSV<small>Same columns, works offline</small></span></button>
+    <button data-a="gx"><span>Export Gate status to Excel<small>CMC1 Gate 1/2 review codes per work package, with your changes</small></span></button>
     <button data-a="bak"><span>Back up my updates<small>Save a file to move updates to another phone or laptop</small></span></button>
     <button data-a="res"><span>Restore from backup<small>Load a backup file; matching deliverables are overwritten</small></span></button>
     <button data-a="wipe" style="color:#c4361b"><span>Clear all my updates<small>Returns every deliverable to Not started</small></span></button>
-    <p class="count" style="margin-top:14px">App version 6 (9 Dec 2026). Updates are saved on this device only. Register source: PML SA Deliverables Register v1 (CMC1 + STC), ${DATA.length} deliverables.</p>
+    <p class="count" style="margin-top:14px">App version 7 (10 Dec 2026). Updates are saved on this device only. Register source: PML SA Deliverables Register v1.2 (CMC1 + STC), ${DATA.length} deliverables. Gate status: ${esc(GATE ? GATE.source : '')}.</p>
   </div>`;
   $('#menu').showModal();
 }
@@ -327,8 +439,8 @@ function toast(m, canUndo) {
 
 function setView(v) {
   view = v;
-  $('#tList').setAttribute('aria-selected', v === 'list'); $('#tSum').setAttribute('aria-selected', v === 'sum');
-  $('#vList').hidden = v !== 'list'; $('#vSum').hidden = v !== 'sum';
+  $('#tList').setAttribute('aria-selected', v === 'list'); $('#tSum').setAttribute('aria-selected', v === 'sum'); $('#tGate').setAttribute('aria-selected', v === 'gate');
+  $('#vList').hidden = v !== 'list'; $('#vSum').hidden = v !== 'sum'; $('#vGate').hidden = v !== 'gate';
   render();
 }
 
@@ -340,7 +452,12 @@ document.addEventListener('click', ev => {
   const c = t.closest('.card'); if (c) return openDetail(c.dataset.id);
   const p = t.closest('[data-p]'); if (p) { F.pkg = p.dataset.p; return render(); }
   const s = t.closest('#legend [data-s]'); if (s) { F.status = F.status === s.dataset.s ? '' : s.dataset.s; return setView('list'); }
-  if (t.closest('#keyLink2')) return openLegend();
+  if (t.closest('#keyLink2') || t.closest('#keyLink3')) return openLegend();
+  const gw = t.closest('[data-gw]'); if (gw) { GW = gw.dataset.gw; return renderGate(); }
+  const gc = t.closest('[data-gc]'); if (gc) return openCell(gc.dataset.gc);
+  if (t.closest('#gSave')) return saveCell();
+  if (t.closest('#gReset')) { const k = $('#dlg').dataset.gk; const prev = GE[k]; delete GE[k]; saveG(); undo = () => { GE[k] = prev; saveG(); render(); }; $('#dlg').close(); render(); return toast('Back to the sheet value', true); }
+  if (t.closest('#g3')) { G3 = !G3; return renderGate(); }
   if (t.closest('#saveBtn')) return saveDetail();
   if (t.closest('#clrBtn')) { const id = $('#dlg').dataset.id; const prev = ED[id]; delete ED[id]; save(); undo = () => { ED[id] = prev; save(); render(); }; $('#dlg').close(); render(); return toast('Updates cleared', true); }
   if (t.closest('#fApply')) return applyFilters();
@@ -349,8 +466,8 @@ document.addEventListener('click', ev => {
   const a = t.closest('#menu [data-a]');
   if (a) {
     const k = a.dataset.a; $('#menu').close();
-    if (k === 'man') location.href = 'manual.html'; else if (k === 'key') openLegend(); else if (k === 'xlsx') exportXLSX(); else if (k === 'csv') exportCSV(); else if (k === 'bak') backup(); else if (k === 'res') $('#file').click();
-    else if (k === 'wipe') confirmBox('Clear all your updates?', 'Clear all', () => { ED = {}; save(); render(); toast('All updates cleared'); });
+    if (k === 'man') location.href = 'manual.html'; else if (k === 'key') openLegend(); else if (k === 'xlsx') exportXLSX(); else if (k === 'csv') exportCSV(); else if (k === 'gx') exportGate(); else if (k === 'bak') backup(); else if (k === 'res') $('#file').click();
+    else if (k === 'wipe') confirmBox('Clear all your updates?', 'Clear all', () => { ED = {}; GE = {}; save(); saveG(); render(); toast('All updates cleared'); });
   }
 });
 $('#menuBtn').onclick = openMenu;
@@ -359,13 +476,14 @@ $('#keyBtn').onclick = openLegend;
 $('#keyLink').onclick = openLegend;
 $('#tList').onclick = () => setView('list');
 $('#tSum').onclick = () => setView('sum');
+$('#tGate').onclick = () => setView('gate');
 $('#sort').onchange = e => { sortBy = e.target.value; renderList(); };
-let qt; $('#q').oninput = e => { clearTimeout(qt); qt = setTimeout(() => { F.q = e.target.value.trim(); view === 'list' ? renderList() : renderSum(); }, 120); };
+let qt; $('#q').oninput = e => { clearTimeout(qt); qt = setTimeout(() => { F.q = e.target.value.trim(); view === 'list' ? renderList() : view === 'gate' ? renderGate() : renderSum(); }, 120); };
 $('#file').onchange = e => { if (e.target.files[0]) restore(e.target.files[0]); e.target.value = ''; };
 $('#tact').onclick = () => { if (undo) { undo(); undo = null; } $('#toast').classList.remove('on'); };
 const net = () => document.body.classList.toggle('off', !navigator.onLine);
 addEventListener('online', net); addEventListener('offline', net); net();
-addEventListener('storage', ev => { if (ev.key === KEY) { try { ED = JSON.parse(ev.newValue || '{}'); } catch (x) {} render(); } });
+addEventListener('storage', ev => { if (ev.key === GKEY) { try { GE = JSON.parse(ev.newValue || '{}'); } catch (x) {} render(); } if (ev.key === KEY) { try { ED = JSON.parse(ev.newValue || '{}'); } catch (x) {} render(); } });
 
 /* install prompt (Android / desktop Chrome) */
 let deferred;
@@ -382,5 +500,6 @@ if ('serviceWorker' in navigator) {
 }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
+fetch('gate.json').then(r => r.json()).then(j => { GATE = j; if (view === 'gate') render(); }).catch(() => {});
 fetch('data.json').then(r => r.json()).then(j => { DATA = j; render(); }).catch(() => { $('#list').innerHTML = '<div class="empty">Could not load the register. Open the app once while online.</div>'; });
 }

@@ -27,7 +27,8 @@ Updates are stored in the browser on each device (localStorage). They are not sh
 Download the repo (**Code → Download ZIP**) and serve the folder from any static host (GitHub Pages, Netlify drag-and-drop, IIS, `python -m http.server`). It must be served over HTTPS (or localhost) for install and offline mode to work. Opening `index.html` straight from disk will not load the data.
 
 ### Updating the register
-1. Run `python tools/build_data.py "PML SA Deliverables Register v1 (CMC1 + STC).xlsx"` (needs `openpyxl`). This rewrites `data.json`.
+1. Run `python tools/build_data.py "PML SA Deliverables Register v1.2 (CMC1 + STC).xlsx"` (needs `openpyxl`). This rewrites `data.json`. New register rows must be appended at the end so existing DL- IDs, and the updates saved against them, stay the same.
+   For the CMC1 Gate tab, run `python tools/build_gate.py "PML SA and RM Deliverables.xlsx"` to rebuild `gate.json` from its "CMC1 Gate" sheet.
 2. Bump the cache name in `sw.js` (e.g. `sa-tracker-v2` → `sa-tracker-v3`) so installed apps fetch the new files.
 3. Commit and push. Existing updates on each device are kept, matched by deliverable ID.
 
@@ -36,6 +37,8 @@ Download the repo (**Code → Download ZIP**) and serve the folder from any stat
 |---|---|
 | `index.html`, `app.js` | The app |
 | `data.json` | Register rows (generated) |
+| `gate.json` | CMC1 Gate 1/2 review codes per work package (generated) |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Install and offline support |
 | `tools/build_data.py` | Regenerates `data.json` from the register workbook |
+| `tools/build_gate.py` | Regenerates `gate.json` from the CMC1 Gate sheet |
 | `_headers`, `netlify.toml` | Optional, for hosting on Netlify |

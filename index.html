@@ -134,6 +134,34 @@ dialog::backdrop{background:rgba(6,16,30,.55)}
 body.off .offline{display:inline-block}
 .install{display:none}
 .install.on{display:grid}
+/* gate */
+.gfig{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.gfig b{display:block;font:700 26px/1 Outfit,sans-serif;font-variant-numeric:tabular-nums}.gfig b.o{color:var(--org)}
+.gfig span{font-size:12px;color:var(--mut)}
+.gl{color:var(--mut)}.gl span{display:inline-flex;gap:6px;align-items:center}
+.wps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px;margin-bottom:12px}
+.wpc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:left;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.wpc[aria-pressed=true]{border-color:var(--sky);box-shadow:0 0 0 2px var(--sky) inset}
+.wpc .t{display:flex;justify-content:space-between;gap:6px}.wpc .num{font-weight:600;font-variant-numeric:tabular-nums}
+.wpc small{color:var(--mut);font-size:11px}
+.fb[aria-pressed=true]{background:var(--org);color:#fff;border-color:var(--org)}
+.gtw{overflow:auto;max-height:75dvh;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.gt{border-collapse:separate;border-spacing:0;font-size:12px;min-width:760px;width:100%}
+.gt th,.gt td{border-bottom:1px solid var(--line);padding:4px}
+.gt thead th{position:sticky;top:0;background:var(--card);z-index:2;font-size:11px;white-space:nowrap}
+.gt thead th:first-child{left:0;z-index:3}
+.gt tbody th{position:sticky;left:0;background:var(--card);text-align:left;font-weight:500;min-width:170px;max-width:220px;z-index:1}
+.gt tbody th small{display:block;color:var(--mut);font-size:10px}
+.gt tr.sub th{padding-left:16px;color:var(--mut)}
+.gt td{text-align:center}
+.gcell{border:0;border-radius:8px;min-width:44px;height:32px;font-size:11px;font-weight:600;background:transparent;color:var(--mut)}
+.gcell.req{background:var(--c,#9aa8b8);color:#06192d}
+.gcell.ed{outline:2px dashed var(--ink);outline-offset:-3px}
+.gitem{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 2px;min-height:52px;font-size:14px}
+.gitem.sub{padding-left:18px}
+.count .fb,.gitem .pill{flex:none}
+.gitem small{display:block;color:var(--mut);font-size:12px}
+@media(max-width:560px){.gfig{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}.card:active{transform:none}}
 @media(max-width:420px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.kv{grid-template-columns:7em minmax(0,1fr)}}
 </style>
@@ -160,6 +188,7 @@ body.off .offline{display:inline-block}
 <div class="tabs" role="tablist">
   <button class="tab" role="tab" id="tList" aria-selected="true">Deliverables</button>
   <button class="tab" role="tab" id="tSum" aria-selected="false">Summary</button>
+  <button class="tab" role="tab" id="tGate" aria-selected="false">CMC1 Gate</button>
 </div>
 <main><div class="wrap">
   <section id="vList">
@@ -170,6 +199,7 @@ body.off .offline{display:inline-block}
     <div class="list" id="list"></div>
   </section>
   <section id="vSum" hidden></section>
+  <section id="vGate" hidden></section>
 </div></main>
 
 <dialog id="dlg"></dialog>
