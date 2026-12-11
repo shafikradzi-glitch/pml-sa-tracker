@@ -127,6 +127,7 @@ function renderBand() {
     <div class="fig"><b>${pool.length}</b><span>Deliverables</span></div>
     <div class="fig"><b>${open}</b><span>Still open</span></div>
     <div class="fig"><b>${Math.round(acc / n * 100)}%</b><span>Accepted (Code 1 or 2)</span></div>
+    <div class="fig c3"><b>${Math.round(c['Comments to address'] / n * 100)}%</b><span>Code 3: ${c['Comments to address']} to resubmit</span></div>
     <div class="fig ${late ? 'late' : ''}"><b>${late}</b><span>Overdue</span></div>`;
   $('#track').innerHTML = trackHTML(c, n);
   $('#legend').innerHTML = STATUS.map(([s, col]) => `<button data-s="${esc(s)}"><span class="dot" style="background:${col}"></span>${esc(sl(s))} ${c[s]}</button>`).join('');
@@ -232,7 +233,7 @@ function renderGate() {
   }
   el.innerHTML = `<p class="count"><span>${esc(GATE.title)}. Starting values from ${esc(GATE.source)}. Cells marked with a dot changed from the tracker sheet; tap any cell for details or to update it. <button class="lnk" id="keyLink3">Review codes</button></span></p>
     <div class="sec"><h2>All CMC1 work packages</h2>
-      <div class="gfig"><div><b>${treq}</b><span>Required</span></div><div><b>${tot['Code 1']}</b><span>Code 1 (${pct(tot['Code 1'])}%)</span></div><div><b>${tot['Code 2']}</b><span>Code 2</span></div><div><b class="o">${tot['Code 3']}</b><span>Code 3</span></div><div><b>${tot['Under review'] + tot['Not submitted']}</b><span>Under review or not submitted</span></div></div>
+      <div class="gfig"><div><b>${treq}</b><span>Required</span></div><div><b>${tot['Code 1']}</b><span>Code 1 (${pct(tot['Code 1'])}%)</span></div><div><b>${tot['Code 2']}</b><span>Code 2</span></div><div><b class="o">${tot['Code 3']}</b><span>Code 3 (${pct(tot['Code 3'])}%)</span></div><div><b>${tot['Under review'] + tot['Not submitted']}</b><span>Under review or not submitted</span></div></div>
       <div class="minitrack" style="height:12px">${gbar(tot, treq || 1)}</div>
       <div class="legend gl">${GCODES.map(([s, c]) => `<span><span class="dot" style="background:${c}"></span>${esc(s)}</span>`).join('')}</div></div>
     <div class="wps">${wcards}</div>
@@ -467,7 +468,7 @@ function openMenu() {
     <button data-a="bak"><span>Back up my updates<small>Save a file to move updates to another phone or laptop</small></span></button>
     <button data-a="res"><span>Restore from backup<small>Load a backup file; matching deliverables are overwritten</small></span></button>
     <button data-a="wipe" style="color:#c4361b"><span>Clear all my updates<small>Returns every deliverable to Not started</small></span></button>
-    <p class="count" style="margin-top:14px">App version 9 (11 Dec 2026). Updates are saved on this device only. Register source: PML SA Deliverables Register v1.5 (CMC1 + STC), with statuses and document links from the PML document register (11 Dec 2026), ${DATA.length} deliverables. Gate status: ${esc(GATE ? GATE.source : '')}.</p>
+    <p class="count" style="margin-top:14px">App version 10 (11 Dec 2026). Updates are saved on this device only. Register source: PML SA Deliverables Register v1.5 (CMC1 + STC), with statuses and document links from the PML document register (11 Dec 2026), ${DATA.length} deliverables. Gate status: ${esc(GATE ? GATE.source : '')}.</p>
   </div>`;
   $('#menu').showModal();
 }
