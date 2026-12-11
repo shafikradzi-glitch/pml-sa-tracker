@@ -167,6 +167,10 @@ body.off .offline{display:inline-block}
 .gcell{border:0;border-radius:8px;min-width:44px;height:32px;font-size:11px;font-weight:600;background:transparent;color:var(--mut)}
 .gcell.req{background:var(--c,#9aa8b8);color:#06192d}
 .gcell.ed{outline:2px dashed var(--ink);outline-offset:-3px}
+.gcell{position:relative}.gcell.df::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 1.5px var(--bg,#fff)}
+.docs{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}.docs li{display:flex;gap:10px;align-items:flex-start;font-size:13px}.docs li .pill{flex:none;font-size:11px;display:inline-flex;align-items:center;gap:5px;min-width:96px}.docs small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.chg{font-size:11px;background:light-dark(#fff0e4,#3b2717);color:light-dark(#a8480a,#ffb27a);border-radius:6px;padding:1px 6px;margin-left:4px}
+dd small{display:block;color:var(--mut);font-size:12px}
 .gitem{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 2px;min-height:52px;font-size:14px}
 .gitem.sub{padding-left:18px}
 .count .fb,.gitem .pill{flex:none}

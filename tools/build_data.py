@@ -21,7 +21,7 @@ for r in rows[1:]:
         "id": s("ID"), "pkg": s("Package"), "doc": s("Source document"), "clause": s("Clause ref"),
         "name": s("Deliverable"), "type": s("Type"), "st": [s(k) for k in h[6:13]],
         "due": s("Due / trigger"), "freq": s("Frequency / updates"), "resp": s("Responsible (prepares)"),
-        "rev": s("Reviewer / acceptance"), "notes": s("Notes and gaps"), "ref": s("Linked submission ref"),
+        "rev": s("Reviewer / acceptance"), "notes": s("Notes and gaps"), "ref": s("Linked submission ref"), "regst": s("Status") if s("Status") not in ("", "Not started") else "",
     })
 # Roles & Approvals sheet (register v1.3+): who prepares, reviews and accepts/approves
 if "Roles & Approvals" in wb.sheetnames:
@@ -41,3 +41,16 @@ if "Roles & Approvals" in wb.sheetnames:
 dest = pathlib.Path(__file__).resolve().parent.parent / "data.json"
 dest.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 print(f"Wrote {len(out)} deliverables to {dest}")
+
+# Document Register Links sheet (register v1.5+): SA documents found in the PML document register
+if "Document Register Links" in wb.sheetnames:
+    lr = list(wb["Document Register Links"].iter_rows(values_only=True)); lh = lr[0]
+    by = {}
+    for r in lr[1:]:
+        x = dict(zip(lh, r))
+        by.setdefault(x["ID"], []).append({"no": x["Document No."], "t": x["Document title"], "wp": x["Work package"] or "", "rev": x["Latest rev"],
+            "st": x["Latest review status"], "c": x["Code"], "d": x["Latest date"], "h": x["Revision history"], "info": x["Kind"] != "Submission"})
+    for o in out:
+        if o["id"] in by: o["docs"] = by[o["id"]]
+    pathlib.Path(dest).write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print("Linked register documents for", sum(1 for o in out if o.get("docs")), "deliverables")

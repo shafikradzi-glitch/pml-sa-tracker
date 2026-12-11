@@ -74,7 +74,7 @@ let sortBy = 'id', view = 'list', undo = null;
 
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ED)); } catch (e) { toast('Could not save on this device'); } };
 const ed = id => ED[id] || {};
-const stOf = d => ed(d.id).status || 'Not started';
+const stOf = d => ed(d.id).status || d.regst || 'Not started';
 const isLate = d => { const e = ed(d.id); return !!e.plan && e.plan < today() && !DONE.has(stOf(d)); };
 
 function match(d) {
@@ -223,14 +223,14 @@ function renderGate() {
   let body;
   if (GW === 'All') {
     body = `<div class="gtw"><table class="gt"><thead><tr><th>Item</th>${GATE.wps.map(w => `<th><button class="lnk" data-gw="${esc(w.id)}">${esc(w.id.replace('Station ', ''))}</button></th>`).join('')}</tr></thead><tbody>
-      ${items.map(it => `<tr class="${it.of ? 'sub' : ''}"><th>${esc(it.no)} ${esc(it.name)}${it.rem ? `<small>${esc(it.rem)}</small>` : ''}</th>${GATE.wps.map((w, i) => { const v = gval(it, i); const ed = GE[gk(it.no, w.id)]; return `<td><button class="gcell ${GREQ.has(v.c) ? 'req' : ''} ${ed ? 'ed' : ''}" data-gc="${esc(gk(it.no, w.id))}" style="${GCOL[v.c] ? `--c:${GCOL[v.c]}` : ''}" title="${esc(w.id)}: ${esc(v.c)}${v.n ? ' · ' + esc(v.n) : ''}">${esc(gshort(v.c))}</button></td>`; }).join('')}</tr>`).join('')}
+      ${items.map(it => `<tr class="${it.of ? 'sub' : ''}"><th>${esc(it.no)} ${esc(it.name)}${it.rem ? `<small>${esc(it.rem)}</small>` : ''}</th>${GATE.wps.map((w, i) => { const v = gval(it, i); const ed = GE[gk(it.no, w.id)]; return `<td><button class="gcell ${GREQ.has(v.c) ? 'req' : ''} ${ed ? 'ed' : ''} ${it.codes[i]?.diff ? 'df' : ''}" data-gc="${esc(gk(it.no, w.id))}" style="${GCOL[v.c] ? `--c:${GCOL[v.c]}` : ''}" title="${esc(w.id)}: ${esc(v.c)}${v.n ? ' · ' + esc(v.n) : ''}">${esc(gshort(v.c))}</button></td>`; }).join('')}</tr>`).join('')}
     </tbody></table></div>`;
   } else {
     const i = GATE.wps.findIndex(w => w.id === GW), w = GATE.wps[i];
     body = `<div class="sec"><h2>${esc(w.id)}</h2><p class="count">${esc(w.gate)} · ${esc(w.by)} · <button class="lnk" data-gw="All">Back to all work packages</button></p>
       ${items.map(it => { const v = gval(it, i); const ed = GE[gk(it.no, w.id)]; return `<button class="gitem ${it.of ? 'sub' : ''}" data-gc="${esc(gk(it.no, w.id))}"><span><b>${esc(it.no)}</b> ${esc(it.name)}${v.n || ed?.date ? `<small>${esc([ed?.date ? fmtD(ed.date) : '', v.n || ''].filter(Boolean).join(' · '))}</small>` : ''}</span><span class="pill">${GCOL[v.c] ? `<span class="dot" style="background:${GCOL[v.c]}"></span>` : ''}${esc(v.c)}${ed ? ' ✎' : ''}</span></button>`; }).join('') || '<div class="empty">Nothing matches</div>'}</div>`;
   }
-  el.innerHTML = `<p class="count"><span>${esc(GATE.title)}. Starting values from ${esc(GATE.source)}; tap any cell to update it. <button class="lnk" id="keyLink3">Review codes</button></span></p>
+  el.innerHTML = `<p class="count"><span>${esc(GATE.title)}. Starting values from ${esc(GATE.source)}. Cells marked with a dot changed from the tracker sheet; tap any cell for details or to update it. <button class="lnk" id="keyLink3">Review codes</button></span></p>
     <div class="sec"><h2>All CMC1 work packages</h2>
       <div class="gfig"><div><b>${treq}</b><span>Required</span></div><div><b>${tot['Code 1']}</b><span>Code 1 (${pct(tot['Code 1'])}%)</span></div><div><b>${tot['Code 2']}</b><span>Code 2</span></div><div><b class="o">${tot['Code 3']}</b><span>Code 3</span></div><div><b>${tot['Under review'] + tot['Not submitted']}</b><span>Under review or not submitted</span></div></div>
       <div class="minitrack" style="height:12px">${gbar(tot, treq || 1)}</div>
@@ -245,7 +245,7 @@ function openCell(key) {
   const opts = [...new Set([...GCODES.map(c => c[0]), 'N/A', v.base])];
   const hist = (e.hist || []).slice(-6).reverse().map(h => `<li>${new Date(h.t).toLocaleString()} · ${esc(h.m)}</li>`).join('');
   $('#dlg').innerHTML = `<div class="sh"><div style="flex:1"><div class="meta"><span class="id">Item ${esc(no)}</span><span class="pk">CMC1</span><span>${esc(w.id)} · ${esc(w.gate)}</span></div><h2 style="margin-top:4px">${esc(it.name)}</h2></div><button class="x" data-close aria-label="Close">×</button></div>
-    <div class="sb"><dl class="kv"><dt>Work package</dt><dd>${esc(w.id)} (${esc(w.by)})</dd><dt>Sheet value</dt><dd>${esc(v.base)}${it.codes[i]?.n ? ' · ' + esc(it.codes[i].n) : ''}</dd>${it.of ? `<dt>Part of</dt><dd>Item ${esc(it.of)}</dd>` : ''}${it.rem ? `<dt>Remarks</dt><dd>${esc(it.rem)}</dd>` : ''}</dl>
+    <div class="sb"><dl class="kv"><dt>Work package</dt><dd>${esc(w.id)} (${esc(w.by)})</dd><dt>Document register</dt><dd>${it.codes[i]?.docs ? esc(it.codes[i].c) + '<small>' + esc(it.codes[i].docs) + '</small>' : esc(it.codes[i]?.n || 'No matching document')}</dd><dt>Tracker sheet</dt><dd>${esc(it.codes[i]?.s || v.base)}${it.codes[i]?.diff ? ' <span class="chg">differs from register</span>' : ''}</dd>${it.of ? `<dt>Part of</dt><dd>Item ${esc(it.of)}</dd>` : ''}${it.rem ? `<dt>Remarks</dt><dd>${esc(it.rem)}</dd>` : ''}</dl>
     <form class="frm" id="gf">
       <label class="w">Review code<select name="c">${opts.map(o => `<option ${o === v.c ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>
       <label>Date of code / submission<input type="date" name="date" value="${esc(e.date || '')}"></label>
@@ -253,7 +253,7 @@ function openCell(key) {
       <label class="w">Submission / document ref<input name="ref" value="${esc(e.ref || '')}"></label>
       <label class="w">Notes<textarea name="note" placeholder="Comments to close, resubmission plan">${esc(e.note || '')}</textarea></label>
     </form>
-    <div class="acts"><button class="btn p" id="gSave">Save</button><button class="btn" data-close>Cancel</button>${GE[key] ? '<button class="btn d" id="gReset">Back to sheet value</button>' : ''}</div>
+    <div class="acts"><button class="btn p" id="gSave">Save</button><button class="btn" data-close>Cancel</button>${GE[key] ? '<button class="btn d" id="gReset">Back to starting value</button>' : ''}</div>
     ${hist ? `<ul class="hist">${hist}</ul>` : ''}</div>`;
   $('#dlg').dataset.gk = key; $('#dlg').dataset.id = '';
   $('#dlg').showModal();
@@ -288,6 +288,18 @@ async function exportGate() {
 }
 
 /* ---------- detail sheet ---------- */
+const CCOL = { 'Code 1': '#2e9e5b', 'Code 2': '#8fd19e', 'Code 3': '#ff7a1a', 'Under review': '#8a63d2', 'For information': '#9aa8b8' };
+function docsHTML(d) {
+  const ds = d.docs || [];
+  if (!ds.length) return `<h3 class="kh">In the document register</h3><p class="count">No matching document found in the PML document register (11 Dec 2026).</p>`;
+  const sub = ds.filter(x => !x.info), inf = ds.filter(x => x.info);
+  const row = x => `<li><span class="pill"><span class="dot" style="background:${CCOL[x.c] || '#9aa8b8'}"></span>${esc(x.c)}</span><span><b>${esc(x.no)}</b> R${esc(x.rev)}${x.wp ? ' · ' + esc(x.wp) : ''} · ${esc(fmtD(x.d))}<small>${esc(x.t)}</small>${x.h && x.h.includes('>') ? `<small>History: ${esc(x.h)}</small>` : ''}</span></li>`;
+  return `<h3 class="kh">In the document register (${sub.length})</h3>
+    ${d.regst && !ed(d.id).status ? `<p class="count">Status shown is from the register: ${esc(sl(d.regst))} (worst code across work packages). Save your own status to override it.</p>` : ''}
+    <ul class="docs">${sub.slice(0, 6).map(row).join('')}</ul>
+    ${sub.length > 6 ? `<details class="abbr"><summary>${sub.length - 6} more documents</summary><ul class="docs">${sub.slice(6).map(row).join('')}</ul></details>` : ''}
+    ${inf.length ? `<details class="abbr"><summary>Meeting minutes and records (${inf.length})</summary><ul class="docs">${inf.map(row).join('')}</ul></details>` : ''}`;
+}
 function rolesHTML(d) {
   const r = ro(d);
   if (!r.dec) return `<dl class="kv"><dt>Prepared by</dt><dd>${esc(d.resp)}</dd><dt>Acceptance</dt><dd>${esc(d.rev)}</dd></dl>`;
@@ -320,9 +332,10 @@ function openDetail(id) {
         ${d.notes ? `<dt>Spec notes</dt><dd>${esc(d.notes)}</dd>` : ''}
       </dl>
       ${rolesHTML(d)}
+      ${docsHTML(d)}
       ${(() => { const sh = shortsIn(d); return sh.length ? `<details class="abbr"><summary>Short forms on this item (${sh.length})</summary><dl class="kv">${keyRows(sh.map(k => [k, GLOSS[k]]))}</dl></details>` : ''; })()}
       <form class="frm" id="ef">
-        <label class="w">Status<select name="status">${STATUS.map(s => opt(s[0], e.status || 'Not started')).join('')}</select></label>
+        <label class="w">Status<select name="status">${STATUS.map(s => opt(s[0], e.status || d.regst || 'Not started')).join('')}</select></label>
         <label>Planned submission<input type="date" name="plan" value="${esc(e.plan || '')}"></label>
         <label>Actual submission<input type="date" name="sub" value="${esc(e.sub || '')}"></label>
         <label>Accepted on<input type="date" name="acc" value="${esc(e.acc || '')}"></label>
@@ -393,7 +406,7 @@ function rowsOut() {
     const r = { ID: d.id, Package: d.pkg, 'Source document': d.doc, 'Clause ref': d.clause, Deliverable: d.name, Type: d.type };
     STAGE_FULL.forEach((s, i) => r[s] = d.st[i]);
     Object.assign(r, { 'Due / trigger': d.due, 'Frequency / updates': d.freq, 'Discipline': ro(d).disc || '', 'Prepares (responsible)': d.resp, 'Inputs from': ro(d).inp || '', 'Internal review and sign-off': ro(d).int || '', 'Independent assessment': ro(d).ind || '', 'Reviews (Employer side)': ro(d).rvw || '', 'Accepts / approves': d.rev, 'Decision type': ro(d).dec || '', 'Check with ER': ro(d).chk || '', 'Spec notes and gaps': d.notes,
-      Status: sl(stOf(d)), 'Planned submission': e.plan || '', 'Actual submission': e.sub || '', 'Accepted on': e.acc || '', Revision: e.revn || '', 'Submission ref': e.ref || d.ref || '', 'Action owner': e.owner || '', 'My notes': e.notes || '', Overdue: isLate(d) ? 'Yes' : '', 'Last updated': e.ts ? new Date(e.ts).toLocaleString() : '' });
+      Status: sl(stOf(d)), 'Planned submission': e.plan || '', 'Actual submission': e.sub || '', 'Accepted on': e.acc || '', Revision: e.revn || '', 'Submission ref': e.ref || d.ref || '', 'Register status': d.regst ? sl(d.regst) : '', 'Register documents': (d.docs || []).filter(x => !x.info).map(x => `${x.no} R${x.rev} (${x.c})`).join('; '), 'Action owner': e.owner || '', 'My notes': e.notes || '', Overdue: isLate(d) ? 'Yes' : '', 'Last updated': e.ts ? new Date(e.ts).toLocaleString() : '' });
     return r;
   });
 }
@@ -454,7 +467,7 @@ function openMenu() {
     <button data-a="bak"><span>Back up my updates<small>Save a file to move updates to another phone or laptop</small></span></button>
     <button data-a="res"><span>Restore from backup<small>Load a backup file; matching deliverables are overwritten</small></span></button>
     <button data-a="wipe" style="color:#c4361b"><span>Clear all my updates<small>Returns every deliverable to Not started</small></span></button>
-    <p class="count" style="margin-top:14px">App version 8 (11 Dec 2026). Updates are saved on this device only. Register source: PML SA Deliverables Register v1.3 (CMC1 + STC), ${DATA.length} deliverables. Gate status: ${esc(GATE ? GATE.source : '')}.</p>
+    <p class="count" style="margin-top:14px">App version 9 (11 Dec 2026). Updates are saved on this device only. Register source: PML SA Deliverables Register v1.5 (CMC1 + STC), with statuses and document links from the PML document register (11 Dec 2026), ${DATA.length} deliverables. Gate status: ${esc(GATE ? GATE.source : '')}.</p>
   </div>`;
   $('#menu').showModal();
 }

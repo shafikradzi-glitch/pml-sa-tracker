@@ -344,9 +344,25 @@ footer{color:var(--mut);font-size:13px;padding:24px max(5vw,16px);border-top:1px
   </div>
 </section>
 
+<section id="docreg">
+  <h2><span class="num">7a</span>Documents from the document register</h2>
+  <p>The app is checked against the PML document register export of 11 December 2026. 262 System Assurance documents in it are linked to 45 deliverables, with their latest revision and review code.</p>
+  <div class="pair">
+    <figure class="shot"><img src="manual/img/17-docs.png" alt="In the document register section on a deliverable page" loading="lazy"></figure>
+    <div>
+      <ol class="call">
+        <li><b>In the document register</b>Each linked document with its number, revision, work package, date and latest code. "History" shows how the code changed from one revision to the next.</li>
+        <li><b>Status from the register</b>If you have not set a status yourself, the deliverable shows the register's status. When work packages are at different codes, the lowest one is used, so one Code 3 shows the whole deliverable as "Comments to address".</li>
+        <li><b>Your own status wins</b>Pick a status and tap <b>Save</b> to override the register value on your device.</li>
+      </ol>
+      <div class="tip"><b>Meeting minutes</b>SA &amp; RM progress meetings and HAZOP pre-gate meetings are listed under "Meeting minutes and records". They are evidence only and do not change the status.</div>
+    </div>
+  </div>
+</section>
+
 <section id="gate">
   <h2><span class="num">8</span>CMC1 Gate: review codes for each work package</h2>
-  <p>The <b>CMC1 Gate</b> tab shows the Gate 1 and Gate 2 review status of each System Assurance deliverable, for each CMC1 work package: SRS-G01, Viaduct, Noise &amp; Vibration, Stations V001 to V006 and Depot, with the design consultant for each. It starts from the "CMC1 Gate" sheet of the team's PML SA and RM Deliverables workbook.</p>
+  <p>The <b>CMC1 Gate</b> tab shows the Gate 1 and Gate 2 review status of each System Assurance deliverable, for each CMC1 work package: SRS-G01, Viaduct, Noise &amp; Vibration, Stations V001 to V006 and Depot, with the design consultant for each. It starts from the "CMC1 Gate" sheet of the team's PML SA and RM Deliverables workbook, then takes the latest code from the PML document register (11 December 2026) wherever a matching document was found. A small dot on a cell means the register and the sheet disagree. Tap the cell to see both values and the document's revision history.</p>
   <div class="pair">
     <figure class="shot"><img src="manual/img/14-gate.png" alt="CMC1 Gate tab with totals and work packages" loading="lazy"></figure>
     <div>
@@ -367,7 +383,7 @@ footer{color:var(--mut);font-size:13px;padding:24px max(5vw,16px);border-top:1px
         <li>Pick the new <b>Review code</b>: Code 1, Code 2, Code 3, Under review or Not submitted.</li>
         <li>Add the date, revision, document ref and any notes, then tap <b>Save</b>.</li>
       </ol>
-      <p>Changed cells get a dashed outline so you can see what you updated. <b>Back to sheet value</b> undoes your change for that cell. Gate changes are included in <b>Back up my updates</b>, and <b>Export Gate status to Excel</b> in the menu gives a sheet in the same layout, a summary per work package, and a list of your changes.</p>
+      <p>Changed cells get a dashed outline so you can see what you updated. <b>Back to starting value</b> undoes your change for that cell. Gate changes are included in <b>Back up my updates</b>, and <b>Export Gate status to Excel</b> in the menu gives a sheet in the same layout, a summary per work package, and a list of your changes.</p>
     </div>
   </div>
 </section>
@@ -446,7 +462,7 @@ footer{color:var(--mut);font-size:13px;padding:24px max(5vw,16px);border-top:1px
   <div class="faq"><h3>Export to Excel says it needs a connection.</h3><p>The Excel feature downloads a helper the first time. Connect once and try again, or use <b>Export to CSV</b>, which works offline and opens in Excel too.</p></div>
   <div class="faq"><h3>I saved the wrong thing.</h3><p>Tap <b>Undo</b> on the message at the bottom straight after saving. Later, open the deliverable, correct the fields and save again, or use <b>Clear my updates</b> for that one deliverable.</p></div>
   <div class="faq"><h3>Will clearing my browser history delete my updates?</h3><p>Clearing "site data" or "cookies and site data" for this site will. Ordinary history clearing usually does not. Keep a recent backup to be safe.</p></div>
-  <div class="faq"><h3>A deliverable or clause looks wrong.</h3><p>The list comes from the PML SA Deliverables Register v1.3 (CMC1 + STC). Tell the System Assurance Unit which ID (DL-number) and what is wrong, so the register and the app can be corrected together.</p></div>
+  <div class="faq"><h3>A deliverable or clause looks wrong.</h3><p>The list comes from the PML SA Deliverables Register v1.5 (CMC1 + STC). Tell the System Assurance Unit which ID (DL-number) and what is wrong, so the register and the app can be corrected together.</p></div>
   <div class="faq"><h3>Is it safe to use offline on site?</h3><p>Yes. Once it has been opened with internet, everything except the Excel export works without a signal, and your changes are saved immediately.</p></div>
 </section>
 

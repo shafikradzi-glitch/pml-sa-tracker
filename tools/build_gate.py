@@ -1,7 +1,8 @@
 """Build gate.json (CMC1 Gate 1/2 review status per work package) from the
 "CMC1 Gate" sheet of PML SA and RM Deliverables.xlsx.
 
-Usage: python tools/build_gate.py "PML SA and RM Deliverables.xlsx"
+Usage: python tools/build_gate.py "PML SA and RM Deliverables.xlsx" ["PML SA Deliverables Register v1.5 (CMC1 + STC).xlsx"]
+The optional register adds the latest review codes found in the PML document register (Gate Cross-check sheet).
 gate.json is the starting point; changes made in the app are kept on the device.
 After running, bump the cache name in sw.js.
 """
@@ -48,8 +49,31 @@ for r in rows[hi + 2:]:
     elif 22 <= n <= 29: it["of"] = "21"
     items.append(it)
 
+# Optional: SA register (v1.5+) "Gate Cross-check" sheet = latest codes from the PML document register
+reg_note = ""
+if len(sys.argv) > 2:
+    gw = openpyxl.load_workbook(sys.argv[2], read_only=True)
+    if "Gate Cross-check" in gw.sheetnames:
+        gr = list(gw["Gate Cross-check"].iter_rows(values_only=True))
+        gh = gr[0]; X = {}
+        for r in gr[1:]:
+            d = dict(zip(gh, r)); X[(str(d["Item"]), d["Work package"])] = d
+        wid = [w["id"] for w in wps]
+        for it in items:
+            for i, w in enumerate(wid):
+                d = X.get((it["no"], w))
+                if not d: continue
+                c = it["codes"][i]; rc = d["Document register (11 Dec 2026)"]
+                c["s"] = c["c"]
+                if rc and rc != "Not found":
+                    c["c"] = rc; c["docs"] = d["Documents (revision history)"] or ""
+                else:
+                    c["n"] = "Not found in the document register"
+                if d["Match"] == "Different": c["diff"] = 1
+        reg_note = ", updated from the PML document register (11 Dec 2026)"
+
 out = {"title": "CMC1 Summary Status for Gate 1 & Gate 2 (Viaduct, SRS-G01, N&V, Stations, Depot)",
-       "source": pathlib.Path(sys.argv[1]).name, "wps": wps, "items": items}
+       "source": pathlib.Path(sys.argv[1]).name + reg_note, "wps": wps, "items": items}
 dest = pathlib.Path(__file__).resolve().parent.parent / "gate.json"
 dest.write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")
 print(f"Wrote {len(items)} items x {len(wps)} work packages to {dest}")
