@@ -110,7 +110,7 @@ footer{color:var(--mut);font-size:13px;padding:24px max(5vw,16px);border-top:1px
 </div></header>
 
 <nav class="toc" aria-label="Sections"><div class="wrap">
-  <a href="#intro">1 What it is</a><a href="#install">2 Install</a><a href="#home">3 Main screen</a><a href="#card">4 Reading a card</a><a href="#roles">4a Who approves</a><a href="#find">5 Finding things</a><a href="#update">6 Updating</a><a href="#summary">7 Summary</a><a href="#gate">8 CMC1 Gate</a><a href="#key">9 Key</a><a href="#data">10 Export and backup</a><a href="#computer">11 On a computer</a><a href="#faq">12 Problems</a><a href="#quick">13 Quick card</a>
+  <a href="#intro">1 What it is</a><a href="#install">2 Install</a><a href="#home">3 Main screen</a><a href="#card">4 Reading a card</a><a href="#roles">4a Who approves</a><a href="#find">5 Finding things</a><a href="#update">6 Updating</a><a href="#summary">7 Summary</a><a href="#gate">8 CMC1 Gate</a><a href="#reports">8a Reports</a><a href="#key">9 Key</a><a href="#data">10 Export and backup</a><a href="#computer">11 On a computer</a><a href="#faq">12 Problems</a><a href="#quick">13 Quick card</a>
 </div></nav>
 
 <main><div class="wrap">
@@ -201,11 +201,17 @@ footer{color:var(--mut);font-size:13px;padding:24px max(5vw,16px);border-top:1px
     <tr><td><span class="dot" style="border:3px solid #dde5ee;background:#fff"></span><b>Grey stop</b></td><td>Nothing is due at this stage.</td></tr>
   </table>
   <p>In the example above, the first version is due at Preliminary Design, with updates at Pre-Final Design, Final Design and Construction / Testing &amp; Commissioning.</p>
-  <h3>When something is late</h3>
+  <h3>When something is late or left out</h3>
   <div class="pair wide">
-    <figure class="shot"><img src="manual/img/03-overdue.png" alt="A card showing an overdue date in orange" loading="lazy"></figure>
-    <div><p>If the planned date has passed and the deliverable is not yet submitted, under review, accepted or marked not applicable, the date turns <b style="color:var(--org)">orange</b> and says <b>Overdue</b>. It is also counted in the Overdue number at the top.</p>
-    <p>To see only late items: open <b>Filters</b> and tick <b>Overdue only</b>.</p></div>
+    <figure class="shot"><img src="manual/img/20-alerts.png" alt="Cards highlighted as overdue, due soon and behind stage" loading="lazy"></figure>
+    <div><p>Cards that need attention stand out so nothing is missed:</p>
+    <ol class="call">
+      <li><b>Overdue: flashing red</b>The planned submission date has passed and it is not yet submitted, under review, accepted or marked not applicable. The card pulses red and the <b>Overdue</b> tag flashes. The Overdue number at the top also flashes.</li>
+      <li><b>Due soon: yellow</b>The planned date is within the next 14 days.</li>
+      <li><b>Behind stage: bright amber</b>Its first issue (O) was due at or before the design stage the package is in now, and nothing has been submitted yet. The tag says which stage it was due at. The current stage of each package is set in the <a href="#reports">Reports</a> tab.</li>
+    </ol>
+    <p>To see only these: open <b>Filters</b> and tick <b>Overdue only</b> or <b>Behind current stage only</b>.</p>
+    <p>If your phone is set to reduce motion, the cards do not flash; they keep the bright colours instead.</p></div>
   </div>
 </section>
 
@@ -257,7 +263,7 @@ footer{color:var(--mut);font-size:13px;padding:24px max(5vw,16px);border-top:1px
       <li><b>Due at stage</b>Only those due at one design stage. Useful before a stage gate: "What do we owe at Final Design?"</li>
       <li><b>Type</b>Plans, reports, records, certificates and so on.</li>
       <li><b>Prepared by</b>Who writes it: Contractor, SAM, ISA, etc.</li>
-      <li><b>Overdue only</b>Only late items.</li>
+      <li><b>Overdue only</b>Only late items. Next to it, <b>Behind current stage only</b> shows first submissions that should already exist.</li>
       <li><b>Only ones I have updated</b>Hides everything you have not touched yet.</li>
       <li><b>Show results</b>Applies your choices and closes the panel.</li>
       <li><b>Reset</b>Clears all filters and the search.</li>
@@ -388,6 +394,56 @@ footer{color:var(--mut);font-size:13px;padding:24px max(5vw,16px);border-top:1px
   </div>
 </section>
 
+<section id="reports">
+  <h2><span class="num">8a</span>Reports for HOD and management</h2>
+  <p class="lead">The <b>Reports</b> tab turns everything in the app into a one-page management report: an overall rating, the key numbers, the concerns found in the data, and what to do about each one. Every chart says in plain words what it shows and what it means.</p>
+  <div class="pair">
+    <figure class="shot"><img src="manual/img/18-report-top.png" alt="Top of the management report" loading="lazy"></figure>
+    <ol class="call">
+      <li><b>Print or save as PDF</b>Prints just the report (not the list), ready to attach to an email or a meeting pack. On a phone, choose "Save as PDF" in the print screen.</li>
+      <li><b>Where is each package now?</b>Pick the design stage CMC1 and STC are currently in. The report uses this to find first submissions that are <b>behind</b>. The app starts with an assumption (CMC1 at Pre-Final Design, STC at Conceptual Design) and says "Assumed values" until you change it.</li>
+      <li><b>Overall rating</b><b style="color:#e5383b">Red</b> when there are three or more high concerns, <b style="color:#c88a00">Amber</b> for one or two, <b style="color:#2e9e5b">Green</b> when there are none.</li>
+      <li><b>Key numbers</b>Deliverables, share accepted (Code 1 or 2), at Code 3, overdue (flashes when above zero), behind the current stage (amber) and due in the next 14 days.</li>
+      <li><b>Summary for management</b>Five sentences written from the data: progress, submission quality, late items, the weakest discipline and how many concerns were found.</li>
+    </ol>
+  </div>
+  <h3>Concerns and recommended actions</h3>
+  <div class="pair">
+    <figure class="shot"><img src="manual/img/19-report-concerns.png" alt="Concerns with severity, evidence and action" loading="lazy"></figure>
+    <div>
+      <ol class="call">
+        <li><b>Severity</b><b>High</b> needs action now, <b>Medium</b> within the month, <b>Low</b> is for awareness.</li>
+        <li><b>The concern</b>A short statement with the number behind it.</li>
+        <li><b>Evidence</b>The facts from the data, such as the deliverable IDs or the oldest item.</li>
+        <li><b>Why it matters</b>The effect on the project in plain words.</li>
+        <li><b>Action</b>What to do, who should lead it and by when.</li>
+      </ol>
+      <p>The app checks for these concerns every time the report opens:</p>
+      <ul>
+        <li>items past their planned date, and first submissions behind the current stage;</li>
+        <li>rejected (Code 3) documents waiting more than 60 days, and documents rejected two or more times;</li>
+        <li>disciplines where almost nothing is accepted and no documents are found in the register;</li>
+        <li>CMC1 work packages with less than half their gate items at Code 1 or 2;</li>
+        <li>deliverables with no decision type in the spec, or needing an independent assessor;</li>
+        <li>missing planned dates and owners, and how much of the data has been updated.</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Charts</h3>
+  <div class="pair">
+    <figure class="shot"><img src="manual/img/21-report-chart.png" alt="Submission load by design stage chart" loading="lazy"></figure>
+    <div>
+      <ol class="call">
+        <li><b>What this shows</b>A one-line description of the chart above it.</li>
+        <li><b>The chart</b>This one shows how many submissions the specifications ask for at each design stage. Dark is a first issue, blue is an update, red is a first issue already behind. "now" marks the stage each package is in.</li>
+        <li><b>What it means</b>The conclusion to draw, worked out from the current numbers.</li>
+      </ol>
+      <p>The report also has: <b>Needs attention now</b> (every overdue or behind-stage item, tap an ID to open it), progress by package, progress by discipline, first-time acceptance and how many issues documents needed, how long Code 3 returns have been waiting, CMC1 gate readiness by work package, the decision the ER must give, how complete the tracking data is, and what is coming up in the next 90 days.</p>
+      <div class="tip"><b>Scope and accuracy</b>Use the package buttons at the top (All, CMC1, STC) to report on one package. The report uses the data on this device: the register, the document register export and your own updates. Restore the latest team backup first if you want the team's position.</div>
+    </div>
+  </div>
+</section>
+
 <section id="key">
   <h2><span class="num">9</span>What the codes and short forms mean</h2>
   <div class="pair">
@@ -471,15 +527,15 @@ footer{color:var(--mut);font-size:13px;padding:24px max(5vw,16px);border-top:1px
   <div class="qr">
     <div><b>Find</b>Type in Search, tap a package, or use Filters. Tap a status colour to show only that status.</div>
     <div><b>Update</b>Tap the card → pick a Status → add dates and ref → <b>Save</b>. Undo is on the message that appears.</div>
-    <div><b>Late items</b>Orange dates are overdue. Filters → Overdue only.</div>
+    <div><b>Late items</b>Flashing red = overdue, amber = behind stage, yellow = due in 14 days. Filters → Overdue only.</div>
     <div><b>Stage line</b>Filled = first version due (O / OD). Ring = update due (U). Grey = nothing due.</div>
-    <div><b>Big picture</b>Summary tab: progress by document, stage, type and preparer.</div>
+    <div><b>Big picture</b>Summary tab for counts; <b>Reports</b> tab for the management report with concerns and actions.</div>
     <div><b>Gate status</b>CMC1 Gate tab: Code 1/2/3 per work package. Tap a cell to update.</div>
     <div><b>Share and protect</b>Menu → Export to Excel to share. Back up weekly. Restore to move to another device.</div>
   </div>
 </section>
 
 </div></main>
-<footer><div class="wrap">Deliverables Track &amp; Monitor · User Manual for app version 8, December 2026 · Data source: PML SA Deliverables Register v1.3 (CMC1 + STC) and the CMC1 Gate sheet. Screens show example entries for illustration.</div></footer>
+<footer><div class="wrap">Deliverables Track &amp; Monitor · User Manual for app version 11, December 2026 · Data source: PML SA Deliverables Register v1.3 (CMC1 + STC) and the CMC1 Gate sheet. Screens show example entries for illustration.</div></footer>
 </body>
 </html>
