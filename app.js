@@ -69,7 +69,7 @@ const fmtD = s => { if (!s) return ''; const [y, m, d] = s.split('-').map(Number
 let DATA = [];
 let ED = {};
 try { ED = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { ED = {}; }
-const F = { q: '', pkg: 'All', status: '', doc: '', stage: '', type: '', resp: '', disc: '', dec: '', acc: '', ind: '', chk: false, late: false, mine: false };
+const F = { q: '', pkg: 'All', status: '', doc: '', stage: '', type: '', resp: '', disc: '', dec: '', acc: '', ind: '', chk: false, late: false, behind: false, mine: false };
 let sortBy = 'id', view = 'list', undo = null;
 
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ED)); } catch (e) { toast('Could not save on this device'); } };
@@ -91,6 +91,7 @@ function match(d) {
   if (F.ind && !indOf(d).includes(F.ind)) return false;
   if (F.chk && !ro(d).chk && ro(d).dec !== 'Not stated') return false;
   if (F.late && !isLate(d)) return false;
+  if (F.behind && !isBehind(d)) return false;
   if (F.mine && !ED[d.id]) return false;
   if (F.q) {
     const r = ro(d); const hay = [d.id, d.name, d.clause, d.doc, d.type, d.due, d.notes, d.resp, d.rev, r.disc, r.inp, r.int, r.ind, r.rvw, r.dec, e.ref, e.notes, e.owner].join(' ').toLowerCase();
@@ -128,7 +129,7 @@ function renderBand() {
     <div class="fig"><b>${open}</b><span>Still open</span></div>
     <div class="fig"><b>${Math.round(acc / n * 100)}%</b><span>Accepted (Code 1 or 2)</span></div>
     <div class="fig c3"><b>${Math.round(c['Comments to address'] / n * 100)}%</b><span>Code 3: ${c['Comments to address']} to resubmit</span></div>
-    <div class="fig ${late ? 'late' : ''}"><b>${late}</b><span>Overdue</span></div>`;
+    <div class="fig ${late ? 'late blink' : ''}"><b>${late}</b><span>Overdue</span></div>`;
   $('#track').innerHTML = trackHTML(c, n);
   $('#legend').innerHTML = STATUS.map(([s, col]) => `<button data-s="${esc(s)}"><span class="dot" style="background:${col}"></span>${esc(sl(s))} ${c[s]}</button>`).join('');
   const pk = ['All', ...new Set(DATA.map(d => d.pkg))];
@@ -136,10 +137,11 @@ function renderBand() {
 }
 
 function cardHTML(d) {
-  const e = ed(d.id), s = stOf(d), late = isLate(d);
+  const e = ed(d.id), s = stOf(d), late = isLate(d), behind = !late && isBehind(d), soon = !late && isSoon(d);
   const line = d.st.map((v, i) => `<div class="stn ${v ? 'on ' + esc(v.split('/')[0]) : ''}" title="${esc(STAGE_FULL[i])}${v ? ': ' + esc(v) : ''}"><i></i>${STAGES[i]}</div>`).join('');
   const dt = e.plan ? `<span class="date ${late ? 'late' : ''}">${late ? 'Overdue · ' : 'Due '}${fmtD(e.plan)}</span>` : (e.sub ? `<span class="date">Sent ${fmtD(e.sub)}</span>` : '');
-  return `<button class="card" data-id="${esc(d.id)}">
+  const flag = late ? '<b class="flag late">Overdue</b>' : behind ? `<b class="flag behind">Behind stage · due at ${esc(STAGES[firstDue(d)])}</b>` : soon ? '<b class="flag soon">Due soon</b>' : '';
+  return `<button class="card ${late ? 'al-late' : behind ? 'al-behind' : soon ? 'al-soon' : ''}" data-id="${esc(d.id)}">${flag}
     <div class="meta"><span class="id">${esc(d.id)}</span><span class="pk ${esc(d.pkg)}">${esc(d.pkg)}</span><span>${esc(d.type)}</span>${e.ref ? `<span>· ${esc(e.ref)}${e.revn ? ' ' + esc(e.revn) : ''}</span>` : ''}</div>
     <h3>${esc(d.name)}</h3>
     <div class="src">${esc(d.doc)} · ${esc(d.clause)}</div>
@@ -153,7 +155,7 @@ function renderList() {
   const rows = sorted(DATA.filter(match));
   $('#cnt').textContent = `${rows.length} of ${DATA.length} shown`;
   $('#list').innerHTML = rows.length ? rows.map(cardHTML).join('') : `<div class="empty">No deliverables match. <button class="btn" id="clr">Clear filters</button></div>`;
-  const n = ['status', 'doc', 'stage', 'type', 'resp', 'disc', 'dec', 'acc', 'ind'].filter(k => F[k] !== '').length + (F.late ? 1 : 0) + (F.mine ? 1 : 0) + (F.chk ? 1 : 0);
+  const n = ['status', 'doc', 'stage', 'type', 'resp', 'disc', 'dec', 'acc', 'ind'].filter(k => F[k] !== '').length + (F.late ? 1 : 0) + (F.behind ? 1 : 0) + (F.mine ? 1 : 0) + (F.chk ? 1 : 0);
   $('#fn').hidden = !n; $('#fn').textContent = n;
 }
 
@@ -183,7 +185,176 @@ function renderSum() {
 
 function render() {
   renderBand();
-  if (view === 'list') renderList(); else if (view === 'gate') renderGate(); else renderSum();
+  if (view === 'list') renderList(); else if (view === 'gate') renderGate(); else if (view === 'rep') renderReport(); else renderSum();
+}
+
+/* ---------- Reports tab (HOD / management) ---------- */
+const SKEY = 'saTracker.stage.v1';
+let CUR = { CMC1: 2, STC: 0 };   // assumed current design stage per package (index into STAGES); user can change
+try { Object.assign(CUR, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch (e) {}
+const curSet = () => { try { return !!localStorage.getItem(SKEY); } catch (e) { return false; } };
+const firstDue = d => d.st.findIndex(v => v === 'O' || v === 'O/U');
+const NOTSENT = new Set(['Not started', 'In preparation']);
+const isBehind = d => { const i = firstDue(d); return i >= 0 && CUR[d.pkg] != null && i <= CUR[d.pkg] && NOTSENT.has(stOf(d)); };
+const daysTo = s => { const [y, m, dd] = s.split('-').map(Number); const t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((new Date(y, m - 1, dd) - t) / 864e5); };
+const isSoon = d => { const p = ed(d.id).plan; if (!p || DONE.has(stOf(d))) return false; const n = daysTo(p); return n >= 0 && n <= 14; };
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const realDocs = d => (d.docs || []).filter(x => !x.info);
+
+function bars(rows, opt = {}) {
+  // rows: [label, value, colour?, note?]; horizontal bars scaled to the max
+  const max = Math.max(1, ...rows.map(r => r[1]));
+  return `<div class="hb">${rows.map(([l, v, c, n]) => `<div class="hbr"><span class="hl">${esc(l)}</span><span class="hbt"><i style="width:${(v / max * 100).toFixed(1)}%;background:${c || 'var(--sky)'}"></i></span><span class="hv">${opt.pct ? v + '%' : v}${n ? `<small>${esc(n)}</small>` : ''}</span></div>`).join('')}</div>`;
+}
+function donut(p, col, label) {
+  return `<div class="donut" style="--p:${p};--c:${col}" role="img" aria-label="${esc(label)}: ${p}%"><b>${p}%</b></div>`;
+}
+const block = (id, title, what, chart, means) => `<article class="rp" id="${id}"><h3>${title}</h3><p class="what"><b>What this shows.</b> ${what}</p>${chart}<p class="means"><b>What it means.</b> ${means}</p></article>`;
+
+function analyse(pool) {
+  const c = counts(pool), n = pool.length || 1;
+  const acc = c['Accepted'] + c['Accepted with comments'];
+  const late = pool.filter(isLate), behind = pool.filter(isBehind), soon = pool.filter(isSoon);
+  const c3 = pool.filter(d => stOf(d) === 'Comments to address');
+  const docs = pool.flatMap(d => realDocs(d).map(x => ({ d, x })));
+  const ftr = docs.filter(o => /^R00 Code 1/.test(o.x.h || '')).length;
+  const accDocs = docs.filter(o => o.x.c === 'Code 1');
+  const repeat = docs.filter(o => ((o.x.h || '').match(/Code 3/g) || []).length >= 2).length;
+  const c3docs = docs.filter(o => o.x.c === 'Code 3' && o.x.d).map(o => ({ ...o, age: -daysTo(o.x.d) }));
+  const noDoc = pool.filter(d => !realDocs(d).length && !ED[d.id]);
+  const planned = pool.filter(d => ed(d.id).plan).length, owned = pool.filter(d => ed(d.id).owner).length;
+  const touched = pool.filter(d => ED[d.id]).length;
+  const notStated = pool.filter(d => ro(d).dec === 'Not stated').length;
+  const indep = pool.filter(d => indOf(d)[0] !== 'None');
+  return { c, n, acc, late, behind, soon, c3, docs, ftr, accDocs, repeat, c3docs, noDoc, planned, owned, touched, notStated, indep };
+}
+
+function concerns(A, pool) {
+  const L = [];
+  const add = (sev, title, ev, why, act, who, when) => L.push({ sev, title, ev, why, act, who, when });
+  const discs = [...new Set(pool.map(d => ro(d).disc).filter(Boolean))];
+  if (A.late.length) add('High', `${A.late.length} deliverable${A.late.length > 1 ? 's are' : ' is'} past the planned submission date`, A.late.slice(0, 5).map(d => d.id).join(', ') + (A.late.length > 5 ? '…' : ''), 'A missed date usually pushes the design stage gate and the next submissions that depend on it.', 'Agree a recovery date for each item with the preparer this week and report it at the next SA progress meeting.', 'SAM, with each preparer', 'This week');
+  if (A.behind.length) add('High', `${A.behind.length} first submissions are behind the current design stage`, `Their first issue (O) was due at or before the stage each package is now in, and nothing has been submitted.`, 'The specification expects these documents to exist already. The ER can hold the stage gate until they are submitted.', 'Check each one against the document register; if truly missing, issue a submission plan with dates and owners.', 'HOD SA & RM, SAM', 'Within 2 weeks');
+  if (A.c3docs.some(o => o.age > 60)) { const k = A.c3docs.filter(o => o.age > 60).length; add('High', `${k} rejected (Code 3) documents have waited more than 60 days for resubmission`, `Oldest: ${Math.max(...A.c3docs.map(o => o.age))} days since the Code 3 return.`, 'Long-open Code 3 returns block acceptance and usually mean the comments need a decision, not just editing.', 'Hold a comment-resolution meeting with the ER for the oldest items; set a resubmission date for each.', 'SAM, design consultants', 'Within 2 weeks'); }
+  if (A.docs.length >= 10 && pct(A.repeat, A.docs.length) >= 30) add('High', `${pct(A.repeat, A.docs.length)}% of submitted documents were rejected (Code 3) two or more times`, `${A.repeat} of ${A.docs.length} documents in the register have at least two Code 3 returns.`, 'Repeated rejection costs review cycles and time, and points to submissions going out before they are ready.', 'Introduce an internal pre-submission check against the ER comment log and the spec content list (SAM sign-off before issue).', 'HOD SA & RM', 'Next submission');
+  else if (A.docs.length >= 10 && pct(A.ftr, A.docs.length) < 50) add('Medium', `Only ${pct(A.ftr, A.docs.length)}% of documents are accepted first time`, `${A.ftr} of ${A.docs.length} were accepted at revision R00.`, 'Low first-time acceptance means more review rounds for every document.', 'Share common ER comments with the authors before drafting; use the spec content list as a checklist.', 'SAM', 'Ongoing');
+  discs.forEach(ds => { const g = pool.filter(d => ro(d).disc === ds); const a = analyse(g); if (g.length >= 8 && pct(a.acc, g.length) < 5 && pct(a.noDoc.length, g.length) >= 80) add('High', `${ds}: ${a.acc ? `only ${a.acc}` : 'none'} of ${g.length} deliverables accepted, and ${a.noDoc.length} have no document in the register`, `No matching submission found in the document register export.`, 'A whole discipline with nothing submitted is a gap the ER will raise at the next gate.', `Confirm whether ${ds} documents exist under other numbers; if not, name a lead and a submission plan.`, 'HOD SA & RM', 'Within 2 weeks'); });
+  if (A.c3.length) add('Medium', `${A.c3.length} deliverables are at Code 3 (comments to address)`, `${pct(A.c3.length, A.n)}% of the list must be revised and resubmitted.`, 'These are already in the review loop; quick turnaround here is the fastest way to raise the accepted figure.', 'Track each Code 3 item weekly with a named owner and target resubmission date.', 'SAM', 'Weekly');
+  if (pct(A.notStated, A.n) >= 20) add('Medium', `${A.notStated} deliverables have no decision type stated in the spec`, `${pct(A.notStated, A.n)}% do not say whether they need Approval, Acceptance or only Review.`, 'Unclear decision type causes disputes at acceptance and at the stage gate.', 'Send one consolidated clarification to the ER listing these deliverables.', 'HOD SA & RM', 'This month');
+  if (pct(A.planned, A.n) < 50) add('Medium', A.planned ? `Only ${pct(A.planned, A.n)}% of deliverables have a planned submission date` : 'No deliverable has a planned submission date yet', `${A.planned} of ${A.n} have a date and ${A.owned} have an action owner.`, 'Without planned dates the app cannot warn about late items, so the overdue figure understates the real position.', 'Enter planned dates and owners for at least the items due in the current and next stage.', 'SAM, planners', 'Within 2 weeks');
+  const ind = A.indep.filter(d => !DONE.has(stOf(d))).length;
+  if (ind) add('Medium', `${ind} deliverables need an independent assessor and are not yet submitted`, `ISA, ICSA, independent software assessor or third-party involvement.`, 'Independent assessment has long lead times and can hold up acceptance at the end.', 'Confirm the assessors are appointed and their programme matches these items.', 'HOD SA & RM', 'This month');
+  if (GATE && (F.pkg === 'All' || F.pkg === 'CMC1')) { const wl = GATE.wps.map((w, i) => { const r = gcount(i); return { w, r, p: pct(r.c['Code 1'] + r.c['Code 2'], r.req) }; }).sort((a, b) => a.p - b.p); const red = wl.filter(x => x.p < 50); if (red.length) add('High', `CMC1 gate: ${red.length} of ${wl.length} work packages have less than half their gate items at Code 1 or 2`, `Worst: ${red.slice(0, 3).map(x => `${x.w.id} ${x.p}% (${x.r.c['Code 3']} at Code 3)`).join('; ')}.`, 'A stage gate needs at least Code 2 on every required item (STC GS G17.1.6.12 sets the same rule), so these work packages cannot pass yet.', `Run a focused resubmission plan for ${red.slice(0, 3).map(x => x.w.id).join(', ')} with their consultants (${[...new Set(red.slice(0, 3).flatMap(x => x.w.by.split(', ')))].join(', ')}).`, 'SAM, work package consultants', 'Before the gate'); }
+  if (pct(A.touched, A.n) < 10) add('Low', 'Very few statuses have been updated in the app', `${A.touched} of ${A.n} deliverables have updates on this device; the rest use the document register status or "Not started".`, 'The report is only as good as the data. Some "not started" items may already be under way.', 'Ask each SAM to update their items, or restore the latest team backup before reading this report.', 'SAM', 'Before each report');
+  const order = { High: 0, Medium: 1, Low: 2 };
+  return L.sort((a, b) => order[a.sev] - order[b.sev]);
+}
+
+function renderReport() {
+  const el = $('#vRep');
+  const pool = DATA.filter(d => F.pkg === 'All' || d.pkg === F.pkg);
+  if (!pool.length) { el.innerHTML = '<div class="empty">Loading…</div>'; return; }
+  const A = analyse(pool), C = concerns(A, pool);
+  const hi = C.filter(x => x.sev === 'High').length;
+  const rag = hi >= 3 ? ['Red', '#e5383b', 'Serious concerns need management action now.'] : hi ? ['Amber', '#f4a300', 'Some concerns need action to stay on track.'] : ['Green', '#2e9e5b', 'On track; keep monitoring.'];
+  const scope = F.pkg === 'All' ? 'All packages (CMC1 and STC)' : `Package ${F.pkg}`;
+  const pkgs = [...new Set(pool.map(d => d.pkg))];
+
+  // 1 status by package
+  const byPkg = pkgs.map(p => { const g = pool.filter(d => d.pkg === p); const c = counts(g); return `<div class="row"><div class="t"><span><b>${esc(p)}</b> · ${g.length} deliverables</span><span class="num">${pct(c['Accepted'] + c['Accepted with comments'], g.length)}% accepted</span></div><div class="minitrack" style="grid-column:1/-1;height:14px">${trackHTML(c, g.length)}</div></div>`; }).join('');
+  const legend = `<div class="legend rl">${STATUS.map(([s, col]) => A.c[s] ? `<span><span class="dot" style="background:${col}"></span>${esc(sl(s))} ${A.c[s]}</span>` : '').join('')}</div>`;
+
+  // 2 stage load
+  const stage = STAGES.map((s, i) => {
+    const o = pool.filter(d => d.st[i] === 'O' || d.st[i] === 'O/U'), u = pool.filter(d => d.st[i] === 'U'), b = o.filter(isBehind).length;
+    return { s, o: o.length, u: u.length, b };
+  });
+  const smax = Math.max(1, ...stage.map(x => x.o + x.u));
+  const curMark = i => pkgs.filter(p => CUR[p] === i).map(p => `<em>${esc(p)} now</em>`).join('');
+  const stageChart = `<div class="cols">${stage.map((x, i) => `<div class="col"><div class="cb"><i class="u" style="height:${(x.u / smax * 100).toFixed(1)}%" title="Updates ${x.u}"></i><i class="o" style="height:${((x.o - x.b) / smax * 100).toFixed(1)}%" title="First issues ${x.o}"></i><i class="b" style="height:${(x.b / smax * 100).toFixed(1)}%" title="Behind ${x.b}"></i></div><b>${x.o + x.u}</b><span>${esc(x.s)}</span>${curMark(i)}</div>`).join('')}</div>
+    <div class="legend rl"><span><span class="dot" style="background:#10223a"></span>First issue (O)</span><span><span class="dot" style="background:#4fb3e8"></span>Update (U)</span><span><span class="dot" style="background:#e5383b"></span>First issue behind stage</span></div>`;
+  const busiest = stage.reduce((a, b) => (b.o + b.u > a.o + a.u ? b : a));
+
+  // 3 discipline
+  const discs = [...new Set(pool.map(d => ro(d).disc).filter(Boolean))].map(ds => { const g = pool.filter(d => ro(d).disc === ds); const a = analyse(g); return { ds, g, a }; }).sort((x, y) => pct(x.a.acc, x.a.n) - pct(y.a.acc, y.a.n) || y.g.length - x.g.length);
+  const discRows = discs.map(({ ds, g, a }) => `<div class="row"><div class="t"><span>${esc(ds)} <small>${g.length} items · ${a.noDoc.length} with no document found${a.behind.length ? ` · <b class="bh">${a.behind.length} behind</b>` : ''}</small></span><span class="num">${a.acc}/${g.length}</span></div><div class="minitrack" style="grid-column:1/-1">${trackHTML(a.c, g.length)}</div></div>`).join('');
+  const weakest = discs.filter(x => x.g.length >= 8)[0];
+
+  // 4 review quality
+  const revs = [1, 2, 3, 4].map(k => [k === 1 ? 'First time (R00)' : k === 4 ? '4 or more issues' : `${k} issues`, A.accDocs.filter(o => Math.min(4, (o.x.h || '').split('>').length) === k).length, k === 1 ? '#2e9e5b' : k === 2 ? '#8fd19e' : k === 3 ? '#f4a300' : '#e5383b']);
+  const quality = A.docs.length ? `<div class="duo">${donut(pct(A.ftr, A.docs.length), '#2e9e5b', 'Accepted first time')}<div><b>${A.ftr} of ${A.docs.length}</b> documents accepted at their first issue.<br><b>${A.repeat}</b> (${pct(A.repeat, A.docs.length)}%) rejected two or more times.</div></div><h4>How many issues it took to get Code 1</h4>${bars(revs)}` : '<p class="count">No documents from the register are linked for this scope.</p>';
+
+  // 5 Code 3 ageing
+  const ageB = [['Under 30 days', 0, 30, '#8fd19e'], ['30 to 60 days', 30, 60, '#f4a300'], ['60 to 90 days', 60, 90, '#ff7a1a'], ['Over 90 days', 90, 1e9, '#e5383b']].map(([l, a, b, c]) => [l, A.c3docs.filter(o => o.age >= a && o.age < b).length, c]);
+  const oldest = A.c3docs.slice().sort((a, b) => b.age - a.age).slice(0, 5);
+  const ageing = A.c3docs.length ? bars(ageB) + `<h4>Oldest Code 3 returns</h4><ul class="rl2">${oldest.map(o => `<li><button class="lnk" data-open="${esc(o.d.id)}">${esc(o.d.id)}</button> ${esc(o.x.no)} R${esc(o.x.rev)} · <b>${o.age} days</b></li>`).join('')}</ul>` : '<p class="count">No Code 3 documents in this scope.</p>';
+
+  // 6 gate
+  let gate = '';
+  if (GATE && (F.pkg === 'All' || F.pkg === 'CMC1')) {
+    const wr = GATE.wps.map((w, i) => { const r = gcount(i); return [w.id, pct(r.c['Code 1'] + r.c['Code 2'], r.req), null, `${r.c['Code 1'] + r.c['Code 2']}/${r.req} · Code 3: ${r.c['Code 3']}`]; }).sort((a, b) => a[1] - b[1]).map(r => [r[0], r[1], r[1] >= 80 ? '#2e9e5b' : r[1] >= 50 ? '#f4a300' : '#e5383b', r[3]]);
+    gate = block('r-gate', 'CMC1 stage gate readiness by work package', 'For each CMC1 work package, the share of required gate items that are at Code 1 or Code 2 (the minimum to pass a gate). Worst first.', bars(wr, { pct: true }), `Green is 80% or more, amber 50 to 79%, red below 50%. ${wr[0] ? `${esc(wr[0][0])} is the furthest from passing (${wr[0][1]}%).` : ''} Work packages in red cannot pass the gate until their Code 3 items are resubmitted and accepted.`);
+  }
+
+  // 7 governance / data
+  const decRows = DEC.map(([k]) => [k, pool.filter(d => ro(d).dec === k).length, DECCOL[k]]).filter(r => r[1]);
+  const dq = [['Planned date set', pct(A.planned, A.n), A.planned >= A.n / 2 ? '#2e9e5b' : '#e5383b'], ['Action owner set', pct(A.owned, A.n), A.owned >= A.n / 2 ? '#2e9e5b' : '#e5383b'], ['Linked to a register document', pct(A.n - A.noDoc.length, A.n), '#4fb3e8'], ['Updated in this app', pct(A.touched, A.n), '#4fb3e8']];
+
+  // 8 upcoming
+  const up = pool.filter(d => ed(d.id).plan && !DONE.has(stOf(d)) && daysTo(ed(d.id).plan) >= 0 && daysTo(ed(d.id).plan) <= 90).sort((a, b) => ed(a.id).plan.localeCompare(ed(b.id).plan));
+  const upB = [['Next 14 days', 0, 14, '#f4a300'], ['15 to 30 days', 15, 30, '#4fb3e8'], ['31 to 90 days', 31, 90, '#9aa8b8']].map(([l, a, b, c]) => [l, up.filter(d => { const k = daysTo(ed(d.id).plan); return k >= a && k <= b; }).length, c]);
+
+  const alertRow = (d, kind) => `<tr class="al ${kind}"><td><button class="lnk" data-open="${esc(d.id)}">${esc(d.id)}</button></td><td>${esc(d.name)}<small>${esc(d.pkg)} · ${esc(ro(d).disc || d.type)}<span class="mst"> · ${esc(sl(stOf(d)))}</span></small></td><td>${kind === 'late' ? `<b class="flag late">Overdue ${-daysTo(ed(d.id).plan)} d</b>` : `<b class="flag behind">Due at ${esc(STAGES[firstDue(d)])}</b>`}</td><td>${esc(sl(stOf(d)))}</td></tr>`;
+  const alerts = A.late.length + A.behind.length ? `<div class="scroll"><table class="at"><thead><tr><th>ID</th><th>Deliverable</th><th>Problem</th><th>Status</th></tr></thead><tbody>${A.late.map(d => alertRow(d, 'late')).join('')}${A.behind.filter(d => !isLate(d)).map(d => alertRow(d, 'behind')).join('')}</tbody></table></div>` : '<p class="count">Nothing overdue or behind stage. Well done.</p>';
+
+  el.innerHTML = `
+  <div class="rhead">
+    <div><h2>Systems Assurance deliverables: management report</h2><p class="count">${esc(scope)} · generated ${new Date().toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })} from the data on this device. Use the package buttons above to change the scope.</p></div>
+    <button class="btn p noprint" id="printRep">Print or save as PDF</button>
+  </div>
+  <div class="stagebox noprint"><b>Where is each package now?</b> <span class="count">Used to find first submissions that are behind. ${curSet() ? '' : '<b class="bh">Assumed values: please check.</b>'}</span>
+    ${['CMC1', 'STC'].map(p => `<label>${p}<select data-cur="${p}">${STAGE_FULL.map((s, i) => `<option value="${i}" ${CUR[p] === i ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>`).join('')}</div>
+  <p class="printonly count">Current design stage used: ${pkgs.map(p => `${esc(p)} ${esc(STAGE_FULL[CUR[p]])}`).join('; ')}.</p>
+
+  <section class="rp exec" style="--rag:${rag[1]}">
+    <div class="ragc"><span>Overall</span><b>${rag[0]}</b><small>${rag[2]}</small></div>
+    <div class="kpis">
+      <div><b>${A.n}</b><span>Deliverables</span></div>
+      <div><b>${pct(A.acc, A.n)}%</b><span>Accepted (Code 1 or 2) · ${A.acc}</span></div>
+      <div class="w"><b>${A.c3.length}</b><span>At Code 3, to resubmit</span></div>
+      <div class="${A.late.length ? 'blink' : ''}"><b>${A.late.length}</b><span>Overdue</span></div>
+      <div class="${A.behind.length ? 'amber' : ''}"><b>${A.behind.length}</b><span>Behind current stage</span></div>
+      <div><b>${A.soon.length}</b><span>Due in next 14 days</span></div>
+    </div>
+    <div class="summ"><h3>Summary for management</h3><ul>
+      <li>${A.acc} of ${A.n} deliverables (${pct(A.acc, A.n)}%) are accepted. ${A.c3.length} are at Code 3 and ${A.c['Under review'] + A.c['Submitted']} are with the ER.</li>
+      ${A.docs.length ? `<li>Of ${A.docs.length} documents found in the register, ${pct(A.ftr, A.docs.length)}% were accepted first time and ${pct(A.repeat, A.docs.length)}% were rejected two or more times.</li>` : ''}
+      <li>${A.behind.length} first submissions are behind the current stage and ${A.late.length} are past their planned date.</li>
+      ${weakest ? `<li>The weakest discipline is <b>${esc(weakest.ds)}</b>: ${weakest.a.acc} of ${weakest.g.length} accepted, ${weakest.a.noDoc.length} with no document found.</li>` : ''}
+      <li>${C.length} concerns found, ${hi} of them high. The top actions are listed below.</li>
+    </ul></div>
+  </section>
+
+  <section class="rp"><h3>Concerns and recommended actions</h3>
+    <p class="what"><b>How to read this.</b> Each concern is found automatically from the data. <b class="sev High">High</b> needs action now, <b class="sev Medium">Medium</b> within the month, <b class="sev Low">Low</b> is for awareness. The evidence line shows the numbers behind it.</p>
+    ${C.length ? `<ol class="cl">${C.map(x => `<li class="c ${x.sev}"><div class="ch"><b class="sev ${x.sev}">${x.sev}</b><h4>${esc(x.title)}</h4></div><p><b>Evidence:</b> ${esc(x.ev)}</p><p><b>Why it matters:</b> ${esc(x.why)}</p><p class="act"><b>Action:</b> ${esc(x.act)} <span class="who">${esc(x.who)} · ${esc(x.when)}</span></p></li>`).join('')}</ol>` : '<p>No concerns found.</p>'}
+  </section>
+
+  <section class="rp"><h3 class="ah">Needs attention now <span class="flag late">Flashing = overdue</span> <span class="flag behind">Amber = behind stage</span></h3>
+    <p class="what"><b>What this shows.</b> Every deliverable that is past its planned date (flashing red) or whose first issue was due at or before the current stage with nothing submitted (bright amber). Tap an ID to open it.</p>${alerts}</section>
+
+  <div class="rgrid">
+  ${block('r-pkg', 'Progress by package', 'Each bar is one package, split by status colour. The percentage is the share accepted (Code 1 or 2).', byPkg + legend, `Grey is work not yet visible in the register; orange is work returned for revision. The more green, the closer the package is to completing its SA deliverables.`)}
+  ${block('r-stage', 'Submission load by design stage', 'How many first issues (dark) and updates (blue) the specifications require at each stage. Red shows first issues that are already behind. "now" marks the stage each package is in.', stageChart, `The busiest stage is <b>${esc(busiest.s)}</b> with ${busiest.o + busiest.u} submissions. Plan resources ahead of it. Red at or before the current stage is work that should already exist.`)}
+  ${block('r-disc', 'Progress by discipline', 'Each discipline (Safety, RAM, Software, EMC and so on), weakest first. The figure on the right is accepted out of total; the small text shows how many have no document in the register.', discRows, weakest ? `<b>${esc(weakest.ds)}</b> needs the most attention. A discipline with many "no document found" items either has not started or files under numbers the register does not link yet; confirm which.` : 'No discipline data for this scope.')}
+  ${block('r-qual', 'Submission quality: first-time acceptance', 'Based on the revision history of each document in the register (for example "R00 Code 3 > R01 Code 1"). The ring is the share accepted at the first issue; the bars show how many issues accepted documents needed.', quality, A.docs.length ? `Each extra issue is roughly one more review cycle with the ER. ${pct(A.ftr, A.docs.length) < 50 ? 'Fewer than half are right first time, so a stronger internal check before issue would save the most time.' : 'Most are right first time; keep the current internal review.'}` : 'Link documents in the register to see this.')}
+  ${block('r-age', 'How long Code 3 returns have been waiting', 'Documents whose latest ER code is Code 3, grouped by days since that return.', ageing, 'Anything over 60 days is a red flag: the comments may need a technical decision or a meeting with the ER rather than more editing.')}
+  ${gate}
+  ${block('r-dec', 'What decision the ER must give', 'How many deliverables need formal Approval, Acceptance, only Review, or are for Information. "Not stated" means the spec does not say.', bars(decRows), `${A.notStated} deliverables (${pct(A.notStated, A.n)}%) have no stated decision type. Agreeing these with the ER early avoids arguments at acceptance and at the stage gate.`)}
+  ${block('r-dq', 'How complete the tracking data is', 'The share of deliverables that have a planned date, an owner, a linked register document, or any update in this app.', bars(dq, { pct: true }), 'Overdue warnings only work where a planned date is set. Low figures here mean the risk picture above is incomplete, not that things are fine.')}
+  ${block('r-up', 'Coming up in the next 90 days', 'Open deliverables with a planned date in the next 90 days.', bars(upB) + (up.length ? `<ul class="rl2">${up.slice(0, 8).map(d => `<li><button class="lnk" data-open="${esc(d.id)}">${esc(d.id)}</button> ${esc(d.name)} · <b class="${daysTo(ed(d.id).plan) <= 14 ? 'bh' : ''}">${fmtD(ed(d.id).plan)}</b></li>`).join('')}</ul>` : ''), up.length ? 'Items due in the next 14 days are highlighted. Check that their preparers have what they need.' : 'No planned dates in the next 90 days. Enter planned dates so this view can warn you ahead of time.')}
+  </div>
+  <p class="count">Sources: PML SA Deliverables Register (specification requirements, roles and decision types), PML document register export of 11 Dec 2026 (submissions and ER review codes), CMC1 gate tracker, and the status, dates and owners entered on this device.</p>`;
 }
 
 /* ---------- CMC1 gate status per work package ---------- */
@@ -387,6 +558,7 @@ function openFilters() {
       ${sel('ind', 'Independent assessor', ['ISA', 'ICSA', 'Independent Software Assessor', 'Third party', 'IAAC', 'None'].map(v => [v, v]), F.ind)}
       <label class="w" style="flex-direction:row;align-items:center;gap:10px;color:var(--ink)"><input type="checkbox" name="chk" ${F.chk ? 'checked' : ''} style="width:22px;height:22px">Decision type to confirm with ER</label>
       <label class="w" style="flex-direction:row;align-items:center;gap:10px;color:var(--ink)"><input type="checkbox" name="late" ${F.late ? 'checked' : ''} style="width:22px;height:22px">Overdue only</label>
+      <label class="w" style="flex-direction:row;align-items:center;gap:10px;color:var(--ink)"><input type="checkbox" name="behind" ${F.behind ? 'checked' : ''} style="width:22px;height:22px">Behind current stage only</label>
       <label class="w" style="flex-direction:row;align-items:center;gap:10px;color:var(--ink)"><input type="checkbox" name="mine" ${F.mine ? 'checked' : ''} style="width:22px;height:22px">Only ones I have updated</label>
     </form>
     <div class="acts"><button class="btn p" id="fApply">Show results</button><button class="btn" id="fReset">Reset</button></div></div>`;
@@ -395,10 +567,10 @@ function openFilters() {
 function applyFilters() {
   const fd = new FormData($('#ff'));
   ['status', 'doc', 'stage', 'type', 'resp', 'disc', 'dec', 'acc', 'ind'].forEach(k => F[k] = fd.get(k) || '');
-  F.late = !!fd.get('late'); F.mine = !!fd.get('mine'); F.chk = !!fd.get('chk');
+  F.late = !!fd.get('late'); F.behind = !!fd.get('behind'); F.mine = !!fd.get('mine'); F.chk = !!fd.get('chk');
   $('#flt').close(); setView('list');
 }
-function resetFilters() { Object.assign(F, { status: '', doc: '', stage: '', type: '', resp: '', disc: '', dec: '', acc: '', ind: '', chk: false, late: false, mine: false, q: '' }); $('#q').value = ''; }
+function resetFilters() { Object.assign(F, { status: '', doc: '', stage: '', type: '', resp: '', disc: '', dec: '', acc: '', ind: '', chk: false, late: false, behind: false, mine: false, q: '' }); $('#q').value = ''; }
 
 /* ---------- export / backup ---------- */
 function rowsOut() {
@@ -407,7 +579,7 @@ function rowsOut() {
     const r = { ID: d.id, Package: d.pkg, 'Source document': d.doc, 'Clause ref': d.clause, Deliverable: d.name, Type: d.type };
     STAGE_FULL.forEach((s, i) => r[s] = d.st[i]);
     Object.assign(r, { 'Due / trigger': d.due, 'Frequency / updates': d.freq, 'Discipline': ro(d).disc || '', 'Prepares (responsible)': d.resp, 'Inputs from': ro(d).inp || '', 'Internal review and sign-off': ro(d).int || '', 'Independent assessment': ro(d).ind || '', 'Reviews (Employer side)': ro(d).rvw || '', 'Accepts / approves': d.rev, 'Decision type': ro(d).dec || '', 'Check with ER': ro(d).chk || '', 'Spec notes and gaps': d.notes,
-      Status: sl(stOf(d)), 'Planned submission': e.plan || '', 'Actual submission': e.sub || '', 'Accepted on': e.acc || '', Revision: e.revn || '', 'Submission ref': e.ref || d.ref || '', 'Register status': d.regst ? sl(d.regst) : '', 'Register documents': (d.docs || []).filter(x => !x.info).map(x => `${x.no} R${x.rev} (${x.c})`).join('; '), 'Action owner': e.owner || '', 'My notes': e.notes || '', Overdue: isLate(d) ? 'Yes' : '', 'Last updated': e.ts ? new Date(e.ts).toLocaleString() : '' });
+      Status: sl(stOf(d)), 'Planned submission': e.plan || '', 'Actual submission': e.sub || '', 'Accepted on': e.acc || '', Revision: e.revn || '', 'Submission ref': e.ref || d.ref || '', 'Register status': d.regst ? sl(d.regst) : '', 'Register documents': (d.docs || []).filter(x => !x.info).map(x => `${x.no} R${x.rev} (${x.c})`).join('; '), 'Action owner': e.owner || '', 'My notes': e.notes || '', Overdue: isLate(d) ? 'Yes' : '', 'Behind current stage': isBehind(d) ? 'Yes' : '', 'Last updated': e.ts ? new Date(e.ts).toLocaleString() : '' });
     return r;
   });
 }
@@ -468,7 +640,7 @@ function openMenu() {
     <button data-a="bak"><span>Back up my updates<small>Save a file to move updates to another phone or laptop</small></span></button>
     <button data-a="res"><span>Restore from backup<small>Load a backup file; matching deliverables are overwritten</small></span></button>
     <button data-a="wipe" style="color:#c4361b"><span>Clear all my updates<small>Returns every deliverable to Not started</small></span></button>
-    <p class="count" style="margin-top:14px">App version 10 (11 Dec 2026). Updates are saved on this device only. Register source: PML SA Deliverables Register v1.5 (CMC1 + STC), with statuses and document links from the PML document register (11 Dec 2026), ${DATA.length} deliverables. Gate status: ${esc(GATE ? GATE.source : '')}.</p>
+    <p class="count" style="margin-top:14px">App version 11 (14 Dec 2026). Updates are saved on this device only. Register source: PML SA Deliverables Register v1.5 (CMC1 + STC), with statuses and document links from the PML document register (11 Dec 2026), ${DATA.length} deliverables. Gate status: ${esc(GATE ? GATE.source : '')}.</p>
   </div>`;
   $('#menu').showModal();
 }
@@ -486,8 +658,8 @@ function toast(m, canUndo) {
 
 function setView(v) {
   view = v;
-  $('#tList').setAttribute('aria-selected', v === 'list'); $('#tSum').setAttribute('aria-selected', v === 'sum'); $('#tGate').setAttribute('aria-selected', v === 'gate');
-  $('#vList').hidden = v !== 'list'; $('#vSum').hidden = v !== 'sum'; $('#vGate').hidden = v !== 'gate';
+  $('#tList').setAttribute('aria-selected', v === 'list'); $('#tSum').setAttribute('aria-selected', v === 'sum'); $('#tGate').setAttribute('aria-selected', v === 'gate'); $('#tRep').setAttribute('aria-selected', v === 'rep');
+  $('#vList').hidden = v !== 'list'; $('#vSum').hidden = v !== 'sum'; $('#vGate').hidden = v !== 'gate'; $('#vRep').hidden = v !== 'rep';
   render();
 }
 
@@ -504,6 +676,8 @@ document.addEventListener('click', ev => {
   const gc = t.closest('[data-gc]'); if (gc) return openCell(gc.dataset.gc);
   if (t.closest('#gSave')) return saveCell();
   if (t.closest('#gReset')) { const k = $('#dlg').dataset.gk; const prev = GE[k]; delete GE[k]; saveG(); undo = () => { GE[k] = prev; saveG(); render(); }; $('#dlg').close(); render(); return toast('Back to the sheet value', true); }
+  const op = t.closest('[data-open]'); if (op) return openDetail(op.dataset.open);
+  if (t.closest('#printRep')) { try { window.print(); } catch (e) { toast('Printing is not available here'); } return; }
   if (t.closest('#g3')) { G3 = !G3; return renderGate(); }
   if (t.closest('#saveBtn')) return saveDetail();
   if (t.closest('#clrBtn')) { const id = $('#dlg').dataset.id; const prev = ED[id]; delete ED[id]; save(); undo = () => { ED[id] = prev; save(); render(); }; $('#dlg').close(); render(); return toast('Updates cleared', true); }
@@ -524,8 +698,10 @@ $('#keyLink').onclick = openLegend;
 $('#tList').onclick = () => setView('list');
 $('#tSum').onclick = () => setView('sum');
 $('#tGate').onclick = () => setView('gate');
+$('#tRep').onclick = () => setView('rep');
+document.addEventListener('change', ev => { const t = ev.target.closest('[data-cur]'); if (!t) return; CUR[t.dataset.cur] = +t.value; try { localStorage.setItem(SKEY, JSON.stringify(CUR)); } catch (e) {} render(); });
 $('#sort').onchange = e => { sortBy = e.target.value; renderList(); };
-let qt; $('#q').oninput = e => { clearTimeout(qt); qt = setTimeout(() => { F.q = e.target.value.trim(); view === 'list' ? renderList() : view === 'gate' ? renderGate() : renderSum(); }, 120); };
+let qt; $('#q').oninput = e => { clearTimeout(qt); qt = setTimeout(() => { F.q = e.target.value.trim(); view === 'list' ? renderList() : view === 'gate' ? renderGate() : view === 'rep' ? renderReport() : renderSum(); }, 120); };
 $('#file').onchange = e => { if (e.target.files[0]) restore(e.target.files[0]); e.target.value = ''; };
 $('#tact').onclick = () => { if (undo) { undo(); undo = null; } $('#toast').classList.remove('on'); };
 const net = () => document.body.classList.toggle('off', !navigator.onLine);
