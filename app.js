@@ -185,7 +185,7 @@ function renderSum() {
 
 function render() {
   renderBand();
-  if (view === 'list') renderList(); else if (view === 'gate') renderGate(); else if (view === 'rep') renderReport(); else renderSum();
+  if (view === 'list') renderList(); else if (view === 'gate') renderGate(); else if (view === 'rep') renderReport(); else if (view === 'up') renderUpload(); else renderSum();
 }
 
 /* ---------- Reports tab (HOD / management) ---------- */
@@ -245,6 +245,7 @@ function concerns(A, pool) {
   const ind = A.indep.filter(d => !DONE.has(stOf(d))).length;
   if (ind) add('Medium', `${ind} deliverables need an independent assessor and are not yet submitted`, `ISA, ICSA, independent software assessor or third-party involvement.`, 'Independent assessment has long lead times and can hold up acceptance at the end.', 'Confirm the assessors are appointed and their programme matches these items.', 'HOD SA & RM', 'This month');
   if (GATE && (F.pkg === 'All' || F.pkg === 'CMC1')) { const wl = GATE.wps.map((w, i) => { const r = gcount(i); return { w, r, p: pct(r.c['Code 1'] + r.c['Code 2'], r.req) }; }).sort((a, b) => a.p - b.p); const red = wl.filter(x => x.p < 50); if (red.length) add('High', `CMC1 gate: ${red.length} of ${wl.length} work packages have less than half their gate items at Code 1 or 2`, `Worst: ${red.slice(0, 3).map(x => `${x.w.id} ${x.p}% (${x.r.c['Code 3']} at Code 3)`).join('; ')}.`, 'A stage gate needs at least Code 2 on every required item (STC GS G17.1.6.12 sets the same rule), so these work packages cannot pass yet.', `Run a focused resubmission plan for ${red.slice(0, 3).map(x => x.w.id).join(', ')} with their consultants (${[...new Set(red.slice(0, 3).flatMap(x => x.w.by.split(', ')))].join(', ')}).`, 'SAM, work package consultants', 'Before the gate'); }
+  if (regAge() > 7) add(regAge() > 14 ? 'High' : 'Medium', `The document register data is ${regAge()} days old`, `The newest entry in the register loaded in the app is from ${fmtD(regDate())}. The weekly upload is due every Friday.`, 'Statuses, review codes and the CMC1 gate figures in this report may be out of date, so some concerns could already be resolved or new ones missed.', 'Export the PML document register and upload it in the Register Upload tab, then reread this report.', 'SA document controller', 'This Friday');
   if (pct(A.touched, A.n) < 10) add('Low', 'Very few statuses have been updated in the app', `${A.touched} of ${A.n} deliverables have updates on this device; the rest use the document register status or "Not started".`, 'The report is only as good as the data. Some "not started" items may already be under way.', 'Ask each SAM to update their items, or restore the latest team backup before reading this report.', 'SAM', 'Before each report');
   const order = { High: 0, Medium: 1, Low: 2 };
   return L.sort((a, b) => order[a.sev] - order[b.sev]);
@@ -354,7 +355,143 @@ function renderReport() {
   ${block('r-dq', 'How complete the tracking data is', 'The share of deliverables that have a planned date, an owner, a linked register document, or any update in this app.', bars(dq, { pct: true }), 'Overdue warnings only work where a planned date is set. Low figures here mean the risk picture above is incomplete, not that things are fine.')}
   ${block('r-up', 'Coming up in the next 90 days', 'Open deliverables with a planned date in the next 90 days.', bars(upB) + (up.length ? `<ul class="rl2">${up.slice(0, 8).map(d => `<li><button class="lnk" data-open="${esc(d.id)}">${esc(d.id)}</button> ${esc(d.name)} · <b class="${daysTo(ed(d.id).plan) <= 14 ? 'bh' : ''}">${fmtD(ed(d.id).plan)}</b></li>`).join('')}</ul>` : ''), up.length ? 'Items due in the next 14 days are highlighted. Check that their preparers have what they need.' : 'No planned dates in the next 90 days. Enter planned dates so this view can warn you ahead of time.')}
   </div>
-  <p class="count">Sources: PML SA Deliverables Register (specification requirements, roles and decision types), PML document register export of 11 Dec 2026 (submissions and ER review codes), CMC1 gate tracker, and the status, dates and owners entered on this device.</p>`;
+  <p class="count">Sources: PML SA Deliverables Register (specification requirements, roles and decision types), PML document register export of ${esc(fmtD(regDate()))} (submissions and ER review codes), CMC1 gate tracker, and the status, dates and owners entered on this device.</p>`;
+}
+
+/* ---------- Register Upload (weekly PML document register export) ---------- */
+const RKEY = 'saTracker.reg.v1', RPKEY = 'saTracker.reg.prev', RHKEY = 'saTracker.reg.hist';
+const BASE_REG = '2026-12-11';   // export date of the document register built into data.json / gate.json
+let REG = null, RHIST = [], PEND = null, UPBUSY = false;
+try { REG = JSON.parse(localStorage.getItem(RKEY) || 'null'); } catch (e) { REG = null; }
+try { RHIST = JSON.parse(localStorage.getItem(RHKEY) || '[]') || []; } catch (e) { RHIST = []; }
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const regDate = () => REG ? REG.latest : BASE_REG;                       // date of the newest entry in the register in use
+const lastFri = () => { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 2) % 7)); return ymd(d); };
+const nextFri = () => { const [y, m, d] = lastFri().split('-').map(Number); return ymd(new Date(y, m - 1, d + 7)); };
+const upDue = () => (REG ? REG.at.slice(0, 10) : BASE_REG) < lastFri();
+const regAge = () => -daysTo(regDate());
+const upDot = () => { const b = $('#upDot'); if (b) b.hidden = !upDue(); };
+
+/* put the register's documents, statuses and gate codes into the loaded data */
+function applyReg() {
+  if (REG && DATA.length) DATA.forEach(d => { const r = REG.dl[d.id]; if (r) { d.docs = r.docs; d.regst = r.regst; } else { delete d.docs; d.regst = ''; } });
+  if (REG && GATE) {
+    GATE.items.forEach(it => GATE.wps.forEach((w, i) => {
+      const c = it.codes[i]; if (!c) return;
+      if (c.s === undefined) c.s = c.c;
+      const r = REG.gate[it.no + '|' + w.id];
+      delete c.docs; delete c.diff; if (c.n === 'Not found in the document register') delete c.n;
+      if (r) { c.c = r.c; c.docs = r.docs; if (r.c !== c.s) c.diff = 1; }
+      else { c.c = c.s; if (/^Code [123]$/.test(c.s)) { c.n = 'Not found in the document register'; c.diff = 1; } }
+    }));
+    GATE.source = GATE.source.replace(/, updated from the PML document register.*$/, '') + `, updated from the PML document register (${fmtD(REG.latest)})`;
+  }
+}
+
+async function readReg(file) {
+  if (UPBUSY) return; UPBUSY = true; PEND = { busy: true, name: file.name }; renderUpload();
+  try {
+    if (!/\.xlsx$/i.test(file.name)) throw new Error('Please choose the Excel (.xlsx) export of the document register.');
+    if (typeof DecompressionStream === 'undefined') throw new Error('This browser is too old to read Excel files. Please update it, or use Chrome, Edge or Safari 16.4 or later.');
+    if (!GATE) await fetch('gate.json').then(r => r.json()).then(j => { GATE = j; });
+    const rows = await RegUp.readXlsx(await file.arrayBuffer());
+    const m = RegUp.mapRegister(rows, GATE.wps.map(w => w.id));
+    if (!m.sa) throw new Error('No System Assurance documents were found in this file. Check that it is the full PML-DOCREG export.');
+    // compare with what the app shows now
+    const prevSnap = REG ? REG.snap : null;
+    const was = Object.fromEntries(DATA.map(d => [d.id, d.regst || '']));
+    const now = Object.fromEntries(DATA.map(d => [d.id, (m.dl[d.id] || {}).regst || '']));
+    const stch = DATA.filter(d => was[d.id] !== now[d.id]).map(d => ({ id: d.id, name: d.name, pkg: d.pkg, a: was[d.id], b: now[d.id] }));
+    let docch = null;
+    if (prevSnap) docch = RegUp.diffSnaps(prevSnap, m.snap);
+    else { // first upload on this device: compare with the documents built into the app
+      const base = {}; DATA.forEach(d => (d.docs || []).forEach(x => { base[x.no] = [x.rev, x.info ? 'For information' : x.c, x.t.slice(0, 120), d.id]; }));
+      const cur = {}; Object.entries(m.snap).forEach(([no, v]) => { if (v[3]) cur[no] = v; });
+      docch = RegUp.diffSnaps(base, cur);
+    }
+    PEND = { name: file.name, size: file.size, m, stch, docch, older: REG && m.latest < REG.latest, same: REG && m.latest === REG.latest };
+  } catch (e) { PEND = { err: e.message || String(e), name: file.name }; }
+  UPBUSY = false; renderUpload();
+}
+function applyPending() {
+  const P = PEND; if (!P || !P.m) return;
+  const prev = REG;
+  const accepted = Object.values(P.m.dl).filter(x => OK.has(x.regst)).length, c3 = Object.values(P.m.dl).filter(x => x.regst === 'Comments to address').length;
+  REG = { at: new Date().toISOString(), file: P.name, total: P.m.total, latest: P.m.latest, sa: P.m.sa, dl: P.m.dl, gate: P.m.gate, unlinked: P.m.unlinked, snap: P.m.snap,
+    chg: { docs: P.docch.slice(0, 200), st: P.stch, from: prev ? prev.latest : BASE_REG } };
+  RHIST.unshift({ at: REG.at, file: P.name, latest: P.m.latest, sa: P.m.sa, linked: Object.keys(P.m.dl).length, acc: accepted, c3, st: P.stch.length, docs: P.docch.length });
+  RHIST = RHIST.slice(0, 26);
+  try {
+    if (prev) localStorage.setItem(RPKEY, JSON.stringify(prev)); else localStorage.removeItem(RPKEY);
+    localStorage.setItem(RKEY, JSON.stringify(REG)); localStorage.setItem(RHKEY, JSON.stringify(RHIST));
+  } catch (e) { toast('Could not save the upload on this device (storage full)'); }
+  PEND = null; reloadBase(() => { render(); toast(`Register updated: ${P.stch.length} status changes, ${P.docch.length} document changes`); });
+}
+/* fresh copies of the built-in data, then apply the register on top */
+function reloadBase(done) {
+  Promise.all([fetch('data.json').then(r => r.json()), fetch('gate.json').then(r => r.json())]).then(([d, g]) => { DATA = d; GATE = g; applyReg(); upDot(); done && done(); })
+    .catch(() => { applyReg(); upDot(); done && done(); });
+}
+function undoUpload() {
+  let prev = null; try { prev = JSON.parse(localStorage.getItem(RPKEY) || 'null'); } catch (e) {}
+  REG = prev; RHIST.shift();
+  try { if (prev) localStorage.setItem(RKEY, JSON.stringify(prev)); else localStorage.removeItem(RKEY); localStorage.removeItem(RPKEY); localStorage.setItem(RHKEY, JSON.stringify(RHIST)); } catch (e) {}
+  reloadBase(() => { render(); toast(prev ? `Back to the register of ${fmtD(prev.latest)}` : 'Back to the built-in register data'); });
+}
+const overrides = () => DATA.filter(d => { const e = ed(d.id); return e.status && d.regst && e.status !== d.regst; });
+
+const CHK = { new: 'New document', rev: 'New revision', code: 'Review code changed', gone: 'No longer in register' };
+const chgItem = x => { const bad = x.c === 'Code 3'; return `<li class="${x.k} ${bad ? 'bad' : ''}"><span class="tag">${esc(CHK[x.k])}</span><b>${esc(x.no)}</b> R${esc(x.rev)} · ${esc(x.c)}${x.prev ? ` <small>was ${esc(x.prev)}</small>` : ''}<small>${esc(x.t)}${x.dls ? ` · ${x.dls.split(' ').map(i => `<button class="lnk" data-open="${esc(i)}">${esc(i)}</button>`).join(' ')}` : ''}</small></li>`; };
+const stItem = x => `<li class="code ${x.b === 'Comments to address' ? 'bad' : ''}"><button class="lnk" data-open="${esc(x.id)}">${esc(x.id)}</button> ${esc(x.name)}<small>${esc(x.pkg)} · ${esc(sl(x.a || 'Not started'))} → <b>${esc(sl(x.b || 'Not started'))}</b></small></li>`;
+const listOrMore = (arr, fn, n) => arr.length ? `<ul class="chl">${arr.slice(0, n).map(fn).join('')}</ul>${arr.length > n ? `<p class="count">…and ${arr.length - n} more.</p>` : ''}` : '<p class="count">None.</p>';
+
+function renderUpload() {
+  const el = $('#vUp'); if (!el || view !== 'up') return;
+  const due = upDue(), lf = lastFri(), nf = nextFri(), age = regAge();
+  const status = due
+    ? `<div class="due" role="alert"><b>This week's register upload is due.</b> The data in the app is from the register of ${fmtD(regDate())} (${age} days old). Please upload the latest export${lf === today() ? ' today' : ` from Friday ${fmtD(lf)}`}.</div>`
+    : `<div class="ok"><b>Up to date for this week.</b> Data is from the register of ${fmtD(regDate())}${REG ? `, uploaded ${fmtD(REG.at.slice(0, 10))} (${esc(REG.file)})` : ' (built into the app)'}. Next upload: Friday ${fmtD(nf)}.</div>`;
+  let pend = '';
+  if (PEND && PEND.busy) pend = `<div class="rp"><span class="spin"></span>Reading <b>${esc(PEND.name)}</b>… this takes a few seconds for a large register.</div>`;
+  else if (PEND && PEND.err) pend = `<div class="rp due" style="animation:none"><b>Could not use ${esc(PEND.name)}.</b><br>${esc(PEND.err)}</div>`;
+  else if (PEND && PEND.m) {
+    const P = PEND, m = P.m;
+    pend = `<div class="rp" id="upPrev"><h3>Check before applying</h3>
+      ${P.older ? `<div class="due" style="animation:none"><b>This file is older</b> than the register already loaded (${fmtD(m.latest)} vs ${fmtD(REG.latest)}). Only apply it if you mean to go back.</div>` : ''}
+      ${P.same ? `<p class="count">This file has the same latest date as the register already loaded (${fmtD(m.latest)}).</p>` : ''}
+      <dl class="kv"><dt>File</dt><dd>${esc(P.name)} (${(P.size / 1048576).toFixed(1)} MB)</dd><dt>Rows read</dt><dd>${m.total.toLocaleString()} documents and drawings</dd><dt>Newest entry</dt><dd>${fmtD(m.latest)}</dd>
+      <dt>SA documents found</dt><dd>${m.sa}, linked to ${Object.keys(m.dl).length} deliverables and ${Object.keys(m.gate).length} CMC1 gate cells</dd></dl>
+      <h4>Deliverable status changes (${P.stch.length})</h4>${listOrMore(P.stch, stItem, 15)}
+      <h4>Document changes ${REG ? 'since the last upload' : 'compared with the data built into the app'} (${P.docch.length})</h4>${listOrMore(P.docch, chgItem, 15)}
+      <div class="up-acts"><button class="btn p" id="upApply">Apply this update</button><button class="btn" id="upCancel">Cancel</button></div></div>`;
+  }
+  const C = REG && REG.chg;
+  const last = C ? `<details class="rp" ${PEND ? '' : 'open'}><summary>What changed in the last upload (${fmtD(REG.at.slice(0, 10))})</summary>
+      <p class="count">Compared with the register of ${fmtD(C.from)}.</p>
+      <h4>Deliverable status changes (${C.st.length})</h4>${listOrMore(C.st, stItem, 40)}
+      <h4>Document changes (${C.docs.length})</h4>${listOrMore(C.docs, chgItem, 40)}</details>` : '';
+  const ov = overrides();
+  const ovBox = ov.length ? `<div class="rp"><h3>Your own status is overriding the register for ${ov.length} deliverable${ov.length > 1 ? 's' : ''}</h3><p class="count">A status you saved yourself always wins over the register. If the register is now correct, switch these back.</p>
+      ${listOrMore(ov.map(d => ({ id: d.id, name: d.name, pkg: d.pkg, a: ed(d.id).status, b: d.regst })), x => `<li class="code"><button class="lnk" data-open="${esc(x.id)}">${esc(x.id)}</button> ${esc(x.name)}<small>Yours: ${esc(sl(x.a))} · Register: <b>${esc(sl(x.b))}</b></small></li>`, 10)}
+      <div class="up-acts"><button class="btn" id="upUseReg">Use the register status for all ${ov.length}</button></div></div>` : '';
+  const hist = RHIST.length ? `<div class="rp"><h3>Upload history on this device</h3><div class="gtw"><table class="at"><thead><tr><th>Uploaded</th><th>Register date</th><th>SA docs</th><th>Accepted</th><th>Code 3</th><th>Changes</th></tr></thead><tbody>
+      ${RHIST.map(h => `<tr><td>${fmtD(h.at.slice(0, 10))}</td><td>${fmtD(h.latest)}</td><td>${h.sa}</td><td>${h.acc}</td><td>${h.c3}</td><td>${h.st} status, ${h.docs} docs</td></tr>`).join('')}</tbody></table></div>
+      <p class="count">Accepted and Code 3 count deliverables (worst code across work packages).</p></div>` : '';
+  const unl = REG && REG.unlinked.length ? `<details class="rp"><summary>SA documents not linked to any deliverable (${REG.unlinked.length})</summary><p class="count">These look like System Assurance documents but did not match a deliverable type. Tell the app owner if one should be linked.</p>${listOrMore(REG.unlinked.map(x => ({ ...x, k: 'new' })), x => `<li><b>${esc(x.no)}</b> R${esc(x.rev)} · ${esc(x.c)}<small>${esc(x.t)}</small></li>`, 50)}</details>` : '';
+  el.innerHTML = `<div class="rhead"><div><h2 style="font-size:24px">Register Upload</h2><p class="count">Upload the PML document register every Friday to refresh statuses, document links, review codes and the CMC1 gate across the whole app.</p></div></div>
+    ${status}
+    <div class="rp"><h3>How to upload</h3><ol class="steps">
+      <li><span>Every <b>Friday</b>, export the document register from the PML document system as Excel (the <b>PML-DOCREG</b> export, all rows).</span></li>
+      <li><span>Tap <b>Choose register file</b> below and pick the .xlsx file (on a phone, look in Downloads or Files).</span></li>
+      <li><span>Check the summary of what will change, then tap <b>Apply this update</b>. Every tab updates straight away.</span></li></ol>
+      <div class="drop" id="upDrop" role="button" tabindex="0"><b>Choose register file</b><span class="count">or drag the .xlsx file here · read on this device, nothing is sent anywhere</span></div></div>
+    ${pend}${last}${ovBox}${hist}${unl}
+    <div class="rp"><h3>Good to know</h3><ul class="rl2">
+      <li>The upload is saved on this phone or computer only, like your other updates. Each person who uses the app uploads on their own device.</li>
+      <li>The app picks out System Assurance documents (plans, hazard analyses, RAM, safety, software, cyber, EMC and similar) and links them to deliverables and CMC1 gate items by their titles.</li>
+      <li>A deliverable's register status is the <b>worst</b> review code across its documents and work packages. A status you set yourself still wins.</li>
+      <li>Your planned dates, owners and notes are never changed by an upload.</li></ul>
+      <div class="up-acts">${REG ? `<button class="btn" id="upUndo">Undo last upload</button>` : ''}${REG ? `<button class="btn d" id="upBase">Go back to the built-in data</button>` : ''}</div></div>`;
 }
 
 /* ---------- CMC1 gate status per work package ---------- */
@@ -463,7 +600,7 @@ async function exportGate() {
 const CCOL = { 'Code 1': '#2e9e5b', 'Code 2': '#8fd19e', 'Code 3': '#ff7a1a', 'Under review': '#8a63d2', 'For information': '#9aa8b8' };
 function docsHTML(d) {
   const ds = d.docs || [];
-  if (!ds.length) return `<h3 class="kh">In the document register</h3><p class="count">No matching document found in the PML document register (11 Dec 2026).</p>`;
+  if (!ds.length) return `<h3 class="kh">In the document register</h3><p class="count">No matching document found in the PML document register (${esc(fmtD(regDate()))}).</p>`;
   const sub = ds.filter(x => !x.info), inf = ds.filter(x => x.info);
   const row = x => `<li><span class="pill"><span class="dot" style="background:${CCOL[x.c] || '#9aa8b8'}"></span>${esc(x.c)}</span><span><b>${esc(x.no)}</b> R${esc(x.rev)}${x.wp ? ' · ' + esc(x.wp) : ''} · ${esc(fmtD(x.d))}<small>${esc(x.t)}</small>${x.h && x.h.includes('>') ? `<small>History: ${esc(x.h)}</small>` : ''}</span></li>`;
   return `<h3 class="kh">In the document register (${sub.length})</h3>
@@ -640,7 +777,7 @@ function openMenu() {
     <button data-a="bak"><span>Back up my updates<small>Save a file to move updates to another phone or laptop</small></span></button>
     <button data-a="res"><span>Restore from backup<small>Load a backup file; matching deliverables are overwritten</small></span></button>
     <button data-a="wipe" style="color:#c4361b"><span>Clear all my updates<small>Returns every deliverable to Not started</small></span></button>
-    <p class="count" style="margin-top:14px">App version 11 (14 Dec 2026). Updates are saved on this device only. Register source: PML SA Deliverables Register v1.5 (CMC1 + STC), with statuses and document links from the PML document register (11 Dec 2026), ${DATA.length} deliverables. Gate status: ${esc(GATE ? GATE.source : '')}.</p>
+    <p class="count" style="margin-top:14px">App version 12 (14 Dec 2026). Updates are saved on this device only. Register source: PML SA Deliverables Register v1.5 (CMC1 + STC), with statuses and document links from the PML document register (${esc(fmtD(regDate()))}), ${DATA.length} deliverables. Gate status: ${esc(GATE ? GATE.source : '')}.</p>
   </div>`;
   $('#menu').showModal();
 }
@@ -658,8 +795,8 @@ function toast(m, canUndo) {
 
 function setView(v) {
   view = v;
-  $('#tList').setAttribute('aria-selected', v === 'list'); $('#tSum').setAttribute('aria-selected', v === 'sum'); $('#tGate').setAttribute('aria-selected', v === 'gate'); $('#tRep').setAttribute('aria-selected', v === 'rep');
-  $('#vList').hidden = v !== 'list'; $('#vSum').hidden = v !== 'sum'; $('#vGate').hidden = v !== 'gate'; $('#vRep').hidden = v !== 'rep';
+  $('#tList').setAttribute('aria-selected', v === 'list'); $('#tSum').setAttribute('aria-selected', v === 'sum'); $('#tGate').setAttribute('aria-selected', v === 'gate'); $('#tRep').setAttribute('aria-selected', v === 'rep'); $('#tUp').setAttribute('aria-selected', v === 'up');
+  $('#vList').hidden = v !== 'list'; $('#vSum').hidden = v !== 'sum'; $('#vGate').hidden = v !== 'gate'; $('#vRep').hidden = v !== 'rep'; $('#vUp').hidden = v !== 'up';
   render();
 }
 
@@ -677,6 +814,12 @@ document.addEventListener('click', ev => {
   if (t.closest('#gSave')) return saveCell();
   if (t.closest('#gReset')) { const k = $('#dlg').dataset.gk; const prev = GE[k]; delete GE[k]; saveG(); undo = () => { GE[k] = prev; saveG(); render(); }; $('#dlg').close(); render(); return toast('Back to the sheet value', true); }
   const op = t.closest('[data-open]'); if (op) return openDetail(op.dataset.open);
+  if (t.closest('#upDrop')) return $('#regFile').click();
+  if (t.closest('#upApply')) return applyPending();
+  if (t.closest('#upCancel')) { PEND = null; return renderUpload(); }
+  if (t.closest('#upUndo')) return confirmBox('Undo the last register upload?', 'Undo upload', undoUpload);
+  if (t.closest('#upBase')) return confirmBox('Go back to the register data built into the app?', 'Use built-in data', () => { REG = null; try { localStorage.removeItem(RKEY); localStorage.removeItem(RPKEY); } catch (e) {} reloadBase(() => { render(); toast('Back to the built-in register data'); }); });
+  if (t.closest('#upUseReg')) { const ov = overrides(); const prev = ov.map(d => [d.id, ED[d.id].status]); ov.forEach(d => { delete ED[d.id].status; }); save(); undo = () => { prev.forEach(([id, st]) => { ED[id] = { ...(ED[id] || {}), status: st }; }); save(); render(); }; render(); return toast(`${ov.length} deliverables now use the register status`, true); }
   if (t.closest('#printRep')) { try { window.print(); } catch (e) { toast('Printing is not available here'); } return; }
   if (t.closest('#g3')) { G3 = !G3; return renderGate(); }
   if (t.closest('#saveBtn')) return saveDetail();
@@ -699,9 +842,15 @@ $('#tList').onclick = () => setView('list');
 $('#tSum').onclick = () => setView('sum');
 $('#tGate').onclick = () => setView('gate');
 $('#tRep').onclick = () => setView('rep');
+$('#tUp').onclick = () => setView('up');
+$('#regFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) readReg(f); };
+document.addEventListener('dragover', ev => { const d = ev.target.closest && ev.target.closest('#upDrop'); if (d) { ev.preventDefault(); d.classList.add('on'); } });
+document.addEventListener('dragleave', ev => { const d = ev.target.closest && ev.target.closest('#upDrop'); if (d) d.classList.remove('on'); });
+document.addEventListener('drop', ev => { const d = ev.target.closest && ev.target.closest('#upDrop'); if (!d) return; ev.preventDefault(); d.classList.remove('on'); const f = ev.dataTransfer.files[0]; if (f) readReg(f); });
+document.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.id === 'upDrop') { ev.preventDefault(); $('#regFile').click(); } });
 document.addEventListener('change', ev => { const t = ev.target.closest('[data-cur]'); if (!t) return; CUR[t.dataset.cur] = +t.value; try { localStorage.setItem(SKEY, JSON.stringify(CUR)); } catch (e) {} render(); });
 $('#sort').onchange = e => { sortBy = e.target.value; renderList(); };
-let qt; $('#q').oninput = e => { clearTimeout(qt); qt = setTimeout(() => { F.q = e.target.value.trim(); view === 'list' ? renderList() : view === 'gate' ? renderGate() : view === 'rep' ? renderReport() : renderSum(); }, 120); };
+let qt; $('#q').oninput = e => { clearTimeout(qt); qt = setTimeout(() => { F.q = e.target.value.trim(); view === 'list' ? renderList() : view === 'gate' ? renderGate() : view === 'rep' ? renderReport() : view === 'up' ? renderUpload() : renderSum(); }, 120); };
 $('#file').onchange = e => { if (e.target.files[0]) restore(e.target.files[0]); e.target.value = ''; };
 $('#tact').onclick = () => { if (undo) { undo(); undo = null; } $('#toast').classList.remove('on'); };
 const net = () => document.body.classList.toggle('off', !navigator.onLine);
@@ -723,6 +872,7 @@ if ('serviceWorker' in navigator) {
 }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
-fetch('gate.json').then(r => r.json()).then(j => { GATE = j; if (view === 'gate') render(); }).catch(() => {});
-fetch('data.json').then(r => r.json()).then(j => { DATA = j; render(); }).catch(() => { $('#list').innerHTML = '<div class="empty">Could not load the register. Open the app once while online.</div>'; });
+upDot();
+fetch('gate.json').then(r => r.json()).then(j => { GATE = j; applyReg(); if (view === 'gate' || view === 'rep') render(); }).catch(() => {});
+fetch('data.json').then(r => r.json()).then(j => { DATA = j; applyReg(); render(); }).catch(() => { $('#list').innerHTML = '<div class="empty">Could not load the register. Open the app once while online.</div>'; });
 }

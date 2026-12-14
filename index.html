@@ -258,6 +258,29 @@ dd small{display:block;color:var(--mut);font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.toast{transition:none}.card:active{transform:none}}
 @media(max-width:420px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.kv{grid-template-columns:7em minmax(0,1fr)}}
+
+/* Register Upload tab */
+.tdot[hidden]{display:none}
+.tdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff2d2d;margin-left:6px;vertical-align:2px;animation:pulse 1.4s ease-in-out infinite}
+.due{border:2px solid #ff2d2d;background:light-dark(#fff1f0,#3a1414);border-radius:14px;padding:14px 16px;margin-bottom:12px;animation:pulse 1.4s ease-in-out infinite}
+.due b{color:#e5383b}
+.ok{border:2px solid #2e9e5b;background:light-dark(#eefaf2,#0f2e1d);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:start}
+.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--sky);color:#06192d;font-weight:700;display:grid;place-items:center}
+.drop{border:2px dashed var(--sky);border-radius:14px;padding:22px 16px;text-align:center;margin:14px 0 4px;cursor:pointer}
+.drop.on{background:light-dark(#e8f5fd,#0e2a44)}
+.drop b{display:block;font-size:17px;margin-bottom:4px}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--sky);border-radius:50%;animation:rot .8s linear infinite;vertical-align:-4px;margin-right:8px}
+@keyframes rot{to{transform:rotate(360deg)}}
+.chl{display:grid;gap:6px;margin:8px 0 0;padding:0;list-style:none}
+.chl li{border:1px solid var(--line);border-left:5px solid var(--sky);border-radius:10px;padding:8px 10px;font-size:14px}
+.chl li small{display:block;color:var(--mut);font-size:12px}
+.chl li.new{border-left-color:#2a6fdb}.chl li.rev{border-left-color:#8a63d2}.chl li.code{border-left-color:#2e9e5b}.chl li.code.bad{border-left-color:#e5383b}.chl li.gone{border-left-color:#9aa8b8}
+.tag{display:inline-block;border-radius:6px;padding:0 7px;font-size:12px;font-weight:600;margin-right:6px;background:var(--line)}
+.up-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+details.rp summary{cursor:pointer;font-weight:600}
+@media(prefers-reduced-motion:reduce){.tdot,.due{animation:none}}
 </style>
 </head>
 <body>
@@ -284,6 +307,7 @@ dd small{display:block;color:var(--mut);font-size:12px}
   <button class="tab" role="tab" id="tSum" aria-selected="false">Summary</button>
   <button class="tab" role="tab" id="tGate" aria-selected="false">CMC1 Gate</button>
   <button class="tab" role="tab" id="tRep" aria-selected="false">Reports</button>
+  <button class="tab" role="tab" id="tUp" aria-selected="false">Register Upload<span class="tdot" id="upDot" hidden></span></button>
 </div>
 <main><div class="wrap">
   <section id="vList">
@@ -296,6 +320,7 @@ dd small{display:block;color:var(--mut);font-size:12px}
   <section id="vSum" hidden></section>
   <section id="vGate" hidden></section>
   <section id="vRep" hidden></section>
+  <section id="vUp" hidden></section>
 </div></main>
 
 <dialog id="dlg"></dialog>
@@ -303,7 +328,9 @@ dd small{display:block;color:var(--mut);font-size:12px}
 <dialog id="menu" class="menu"></dialog>
 <dialog id="cfm"></dialog>
 <input type="file" id="file" accept=".json,application/json" hidden>
+<input type="file" id="regFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="tact" hidden>Undo</button></div>
+<script src="regup.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

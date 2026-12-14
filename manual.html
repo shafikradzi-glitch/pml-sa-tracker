@@ -110,7 +110,7 @@ footer{color:var(--mut);font-size:13px;padding:24px max(5vw,16px);border-top:1px
 </div></header>
 
 <nav class="toc" aria-label="Sections"><div class="wrap">
-  <a href="#intro">1 What it is</a><a href="#install">2 Install</a><a href="#home">3 Main screen</a><a href="#card">4 Reading a card</a><a href="#roles">4a Who approves</a><a href="#find">5 Finding things</a><a href="#update">6 Updating</a><a href="#summary">7 Summary</a><a href="#gate">8 CMC1 Gate</a><a href="#reports">8a Reports</a><a href="#key">9 Key</a><a href="#data">10 Export and backup</a><a href="#computer">11 On a computer</a><a href="#faq">12 Problems</a><a href="#quick">13 Quick card</a>
+  <a href="#intro">1 What it is</a><a href="#install">2 Install</a><a href="#home">3 Main screen</a><a href="#card">4 Reading a card</a><a href="#roles">4a Who approves</a><a href="#find">5 Finding things</a><a href="#update">6 Updating</a><a href="#summary">7 Summary</a><a href="#gate">8 CMC1 Gate</a><a href="#reports">8a Reports</a><a href="#upload">8b Register Upload</a><a href="#key">9 Key</a><a href="#data">10 Export and backup</a><a href="#computer">11 On a computer</a><a href="#faq">12 Problems</a><a href="#quick">13 Quick card</a>
 </div></nav>
 
 <main><div class="wrap">
@@ -444,6 +444,36 @@ footer{color:var(--mut);font-size:13px;padding:24px max(5vw,16px);border-top:1px
   </div>
 </section>
 
+<section id="upload">
+  <h2><span class="num">8b</span>Register Upload (every Friday)</h2>
+  <p class="lead">The <b>Register Upload</b> tab keeps the app up to date with the PML document register. Once a week, on <b>Friday</b>, you load the latest Excel export. The app finds the System Assurance documents in it and refreshes statuses, document links, review codes, the CMC1 Gate tab and the Reports tab in one go.</p>
+  <div class="pair">
+    <figure class="shot"><img src="manual/img/22-upload-due.png" alt="Register Upload tab with the weekly reminder" loading="lazy"></figure>
+    <ol class="call">
+      <li><b>Red dot on the tab</b>From Friday, a flashing red dot appears on the tab until this week's register is loaded. It goes away once you upload.</li>
+      <li><b>Reminder box</b>Red and flashing when the upload is due, showing how old the data is. When you are up to date, it turns green and shows the next Friday.</li>
+      <li><b>How to upload</b>Export the <b>PML-DOCREG</b> register as Excel (all rows) from the PML document system, then tap <b>Choose register file</b> and pick it. On a phone, the file is usually in Downloads or Files. On a computer you can drag the file onto the box.</li>
+    </ol>
+  </div>
+  <div class="pair">
+    <figure class="shot"><img src="manual/img/23-upload-check.png" alt="Check before applying summary" loading="lazy"></figure>
+    <ol class="call">
+      <li><b>Check before applying</b>The app reads the file (a few seconds) and shows how many rows it read, the newest entry date and how many SA documents it found and linked. Nothing changes yet.</li>
+      <li><b>What will change</b>Lists every deliverable whose status will change (for example Under review to Accepted), and every new document, new revision or changed review code since the last upload. Tap a DL number to open that deliverable.</li>
+      <li><b>Apply this update</b>Updates every tab straight away. Tap <b>Cancel</b> if you picked the wrong file. If the file is older than the one already loaded, the app warns you first.</li>
+    </ol>
+  </div>
+  <p>Further down the tab you will find:</p>
+  <ul>
+    <li><b>What changed in the last upload</b>: the same list as above, kept for the week so you can report it.</li>
+    <li><b>Your own status is overriding the register</b>: a status you typed yourself always wins. If the register is now right, one tap switches those deliverables back to the register status (you can undo this).</li>
+    <li><b>Upload history</b>: each upload with the register date, number of SA documents, accepted and Code 3 counts. Use it to see the weekly trend.</li>
+    <li><b>SA documents not linked to any deliverable</b>: documents that look like System Assurance documents but don't match a deliverable type. Tell the app owner if one should be linked.</li>
+    <li><b>Undo last upload</b> and <b>Go back to the built-in data</b>, in case something went wrong.</li>
+  </ul>
+  <div class="note"><b>Good to know</b>The file is read on your own phone or computer; it is not sent anywhere. Like your other updates, the upload is saved on that device only, so each person uploads on their own device. Your planned dates, owners and notes are never changed by an upload. If the data is more than 7 days old, the Reports tab lists it as a concern.</div>
+</section>
+
 <section id="key">
   <h2><span class="num">9</span>What the codes and short forms mean</h2>
   <div class="pair">
@@ -531,11 +561,12 @@ footer{color:var(--mut);font-size:13px;padding:24px max(5vw,16px);border-top:1px
     <div><b>Stage line</b>Filled = first version due (O / OD). Ring = update due (U). Grey = nothing due.</div>
     <div><b>Big picture</b>Summary tab for counts; <b>Reports</b> tab for the management report with concerns and actions.</div>
     <div><b>Gate status</b>CMC1 Gate tab: Code 1/2/3 per work package. Tap a cell to update.</div>
+    <div><b>Every Friday</b>Register Upload tab → Choose register file (PML-DOCREG Excel) → check the changes → <b>Apply this update</b>.</div>
     <div><b>Share and protect</b>Menu → Export to Excel to share. Back up weekly. Restore to move to another device.</div>
   </div>
 </section>
 
 </div></main>
-<footer><div class="wrap">Deliverables Track &amp; Monitor · User Manual for app version 11, December 2026 · Data source: PML SA Deliverables Register v1.3 (CMC1 + STC) and the CMC1 Gate sheet. Screens show example entries for illustration.</div></footer>
+<footer><div class="wrap">Deliverables Track &amp; Monitor · User Manual for app version 12, December 2026 · Data source: PML SA Deliverables Register v1.3 (CMC1 + STC) and the CMC1 Gate sheet. Screens show example entries for illustration.</div></footer>
 </body>
 </html>
