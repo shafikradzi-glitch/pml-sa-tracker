@@ -442,6 +442,36 @@ footer{color:var(--mut);font-size:13px;padding:24px max(5vw,16px);border-top:1px
       <div class="tip"><b>Scope and accuracy</b>Use the package buttons at the top (All, CMC1, STC) to report on one package. The report uses the data on this device: the register, the document register export and your own updates. Restore the latest team backup first if you want the team's position.</div>
     </div>
   </div>
+
+  <h3>Week-by-week comparison</h3>
+  <div class="pair">
+    <figure class="shot"><img src="manual/img/24-report-weekly.png" alt="Week-by-week comparison table, trend charts and analysis" loading="lazy"></figure>
+    <ol class="call">
+      <li><b>Weekly table</b>The last 8 weeks, each ending on a Friday. For every week: how many deliverables were accepted, at Code 3, with the ER and not yet submitted. The small arrows compare with the week before: <b style="color:#2e9e5b">green</b> is better, <b style="color:#e5383b">red</b> is worse. The last three columns count documents issued to the ER that week and ER returns (Code 1/2 or Code 3).</li>
+      <li><b>Trend chart</b>The same four numbers as lines over up to 26 weeks, so you can see whether accepted items are rising and unsubmitted items are falling.</li>
+      <li><b>Weekly flow</b>Blue bars are documents sent to the ER; green and orange are what came back. Many orange bars mean many rejections.</li>
+      <li><b>Detailed analysis</b>Plain sentences: this week against last week, the last 4 weeks against the 4 before, the best week, weeks with nothing submitted, and the change since the start.</li>
+      <li><b>What moved</b>Every deliverable that changed status in the latest week. Tap the ID to open it.</li>
+    </ol>
+  </div>
+  <div class="tip"><b>Where the history comes from</b>The app rebuilds each past week from the revision dates in the document register, so the history is there from the first day; you don't have to keep old files. The register doesn't say when the ER gave its code, so the app assumes about 4 weeks after submission (or sooner if the next revision came sooner). Statuses you typed yourself are not part of the history. Upload the register every Friday to add the newest week.</div>
+
+  <h3>Forecast: what delays mean for the next stage</h3>
+  <div class="pair">
+    <figure class="shot"><img src="manual/img/25-report-forecast.png" alt="Forecast for CMC1 with chart, consequences and slippage table" loading="lazy"></figure>
+    <ol class="call">
+      <li><b>Forecast box</b>When all deliverables needed for the current stage are likely to reach Code 1 or 2. It <b style="color:#e5383b">flashes red</b> when that is after the target date, and turns green when it is on time.</li>
+      <li><b>Open items chart</b>The red line is how many items are expected to remain open week by week. The green dashed line is the path needed to meet the target. The gap between them is the delay.</li>
+      <li><b>Consequences</b>What the delay means: the gate into the next stage is held, the next stage's submissions pile on top, every week of slip and every extra Code 3 round pushes acceptance later, and independent assessors can't finish. It also says how many acceptances a week the target needs, and the date by which unsent items had to go to the ER.</li>
+      <li><b>What further slippage would do</b>The finish date if first submissions slip by 2, 4 or 8 more weeks.</li>
+      <li><b>Items expected to close last</b>These decide the finish date, so act on them first. Red rows are expected after the target.</li>
+    </ol>
+  </div>
+  <div class="pair">
+    <figure class="shot"><img src="manual/img/26-report-target.png" alt="Stage and target date boxes at the top of the report" loading="lazy"></figure>
+    <div><p><b>Set the target dates.</b> At the top of the Reports tab, enter the programme date for passing each package's gate into its next stage. Without a target the forecast still gives a date, but it can't say whether it is late, and the report lists that as a concern.</p>
+    <p><b>How the forecast is worked out.</b> It uses two things from the register history: the recent pace (deliverables reaching Code 1 or 2 per week over the last 8 weeks) and how long acceptance usually takes (average number of issues and days between them). Each open item gets an expected date from its state. The forecast is the later of the two. It is an estimate to support decisions, not a commitment.</p></div>
+  </div>
 </section>
 
 <section id="upload">
@@ -559,7 +589,7 @@ footer{color:var(--mut);font-size:13px;padding:24px max(5vw,16px);border-top:1px
     <div><b>Update</b>Tap the card → pick a Status → add dates and ref → <b>Save</b>. Undo is on the message that appears.</div>
     <div><b>Late items</b>Flashing red = overdue, amber = behind stage, yellow = due in 14 days. Filters → Overdue only.</div>
     <div><b>Stage line</b>Filled = first version due (O / OD). Ring = update due (U). Grey = nothing due.</div>
-    <div><b>Big picture</b>Summary tab for counts; <b>Reports</b> tab for the management report with concerns and actions.</div>
+    <div><b>Big picture</b>Summary tab for counts; <b>Reports</b> tab for the management report: concerns and actions, week-by-week comparison and the forecast for the next stage.</div>
     <div><b>Gate status</b>CMC1 Gate tab: Code 1/2/3 per work package. Tap a cell to update.</div>
     <div><b>Every Friday</b>Register Upload tab → Choose register file (PML-DOCREG Excel) → check the changes → <b>Apply this update</b>.</div>
     <div><b>Share and protect</b>Menu → Export to Excel to share. Back up weekly. Restore to move to another device.</div>
@@ -567,6 +597,6 @@ footer{color:var(--mut);font-size:13px;padding:24px max(5vw,16px);border-top:1px
 </section>
 
 </div></main>
-<footer><div class="wrap">Deliverables Track &amp; Monitor · User Manual for app version 12, December 2026 · Data source: PML SA Deliverables Register v1.3 (CMC1 + STC) and the CMC1 Gate sheet. Screens show example entries for illustration.</div></footer>
+<footer><div class="wrap">Deliverables Track &amp; Monitor · User Manual for app version 13, December 2026 · Data source: PML SA Deliverables Register v1.3 (CMC1 + STC) and the CMC1 Gate sheet. Screens show example entries for illustration.</div></footer>
 </body>
 </html>

@@ -210,6 +210,182 @@ function donut(p, col, label) {
   return `<div class="donut" style="--p:${p};--c:${col}" role="img" aria-label="${esc(label)}: ${p}%"><b>${p}%</b></div>`;
 }
 const block = (id, title, what, chart, means) => `<article class="rp" id="${id}"><h3>${title}</h3><p class="what"><b>What this shows.</b> ${what}</p>${chart}<p class="means"><b>What it means.</b> ${means}</p></article>`;
+/* ---------- Week-by-week history, rebuilt from the register's revision dates ---------- */
+const REVIEW_D = 28;   // assumed days from submission to an ER code when the code date is not in the register
+const PREP_D = 28;     // assumed days to prepare a first submission that has no planned date
+const TKEY = 'saTracker.target.v1';
+let TGT = {}; try { TGT = JSON.parse(localStorage.getItem(TKEY) || '{}') || {}; } catch (e) { TGT = {}; }
+const addD = (s, n) => { const [y, m, d] = s.split('-').map(Number); const t = new Date(y, m - 1, d + n); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
+const dBetween = (a, b) => { const p = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); }; return Math.round((p(b) - p(a)) / 864e5); };
+const fmtS = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); };
+const revs = x => x.hs && x.hs.length ? x.hs : [[x.rev, x.d, x.c]];
+const codeDate = (a, j) => { const cands = [addD(a[j][1], REVIEW_D), regDate()]; if (a[j + 1]) cands.push(a[j + 1][1]); return cands.sort()[0]; };
+function docAt(x, W) {
+  const a = revs(x); let j = -1;
+  for (let k = 0; k < a.length; k++) if (a[k][1] && a[k][1] <= W) j = k;
+  if (j < 0) return null;
+  const c = a[j][2];
+  if (!/^Code [123]$/.test(c) || codeDate(a, j) > W) return 'er';
+  return c === 'Code 3' ? 'c3' : 'acc';
+}
+const SRANK = { c3: 0, er: 1, acc: 2 };
+function dlAt(d, W) { let w = null; for (const x of realDocs(d)) { const s = docAt(x, W); if (s && (w === null || SRANK[s] < SRANK[w])) w = s; } return w || 'ns'; }
+const HL = { acc: 'Accepted (Code 1/2)', c3: 'Code 3', er: 'With the ER', ns: 'Not submitted' };
+function weekly(pool) {
+  const end = lastFri(), docs = uniqDocs(pool);
+  const first = docs.flatMap(x => revs(x).map(e => e[1])).filter(Boolean).sort()[0];
+  if (!first) return [];
+  const n = Math.min(26, Math.max(4, Math.floor(dBetween(first, end) / 7) + 2));
+  const W = []; for (let k = n - 1; k >= 0; k--) W.push(addD(end, -7 * k));
+  const st = W.map(w => Object.fromEntries(pool.map(d => [d.id, dlAt(d, w)])));
+  return W.map((w, i) => {
+    const s = st[i], c = { acc: 0, c3: 0, er: 0, ns: 0 }; Object.values(s).forEach(v => c[v]++);
+    const from = addD(w, -6); let sub = 0, ok = 0, rej = 0;
+    docs.forEach(x => { const a = revs(x); a.forEach((e, j) => { if (e[1] >= from && e[1] <= w) sub++; if (/^Code [123]$/.test(e[2])) { const cd = codeDate(a, j); if (cd >= from && cd <= w) e[2] === 'Code 3' ? rej++ : ok++; } }); });
+    const moved = i ? pool.filter(d => st[i - 1][d.id] !== s[d.id]).map(d => ({ d, a: st[i - 1][d.id], b: s[d.id] })) : [];
+    return { w, ...c, sub, ok, rej, moved };
+  });
+}
+function lineChart(rows, series) {
+  const Wd = 480, Ht = 230, L = 30, R = 104, T = 12, B = 24, n = rows.length;
+  const max = Math.max(1, ...rows.flatMap(r => series.map(s => r[s[0]])));
+  const x = i => L + (n < 2 ? 0 : i * (Wd - L - R) / (n - 1)), y = v => T + (Ht - T - B) * (1 - v / max);
+  const ticks = [0, Math.round(max / 2), max];
+  const lab = [0, Math.floor((n - 1) / 2), n - 1].filter((v, i, a) => a.indexOf(v) === i);
+  const ly = series.map(([k], i) => ({ i, v: y(rows[n - 1][k]) })).sort((a, b) => a.v - b.v);
+  for (let i = 1; i < ly.length; i++) if (ly[i].v - ly[i - 1].v < 15) ly[i].v = ly[i - 1].v + 15;
+  const over = ly.length ? ly[ly.length - 1].v - (Ht - B + 4) : 0; if (over > 0) ly.forEach(o => o.v -= over);
+  const LY = []; ly.forEach(o => LY[o.i] = o.v);
+  return `<svg class="lc" viewBox="0 0 ${Wd} ${Ht}" role="img" aria-label="Weekly trend chart">
+    ${ticks.map(t => `<line x1="${L}" x2="${Wd - R}" y1="${y(t)}" y2="${y(t)}" class="gl"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`).join('')}
+    ${lab.map(i => `<text x="${x(i)}" y="${Ht - 6}" text-anchor="middle">${fmtS(rows[i].w)}</text>`).join('')}
+    ${series.map(([k, l, c], si) => `<polyline fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" points="${rows.map((r, i) => `${x(i).toFixed(1)},${y(r[k]).toFixed(1)}`).join(' ')}"/>
+      <circle cx="${x(n - 1)}" cy="${y(rows[n - 1][k])}" r="4" fill="${c}"/><text x="${x(n - 1) + 8}" y="${LY[si] + 4}" class="el" fill="${c}">${rows[n - 1][k]} ${esc(l)}</text>`).join('')}
+  </svg>`;
+}
+function weekBars(rows) {
+  const Wd = 480, Ht = 170, L = 30, R = 8, T = 10, B = 24, n = rows.length, bw = (Wd - L - R) / n;
+  const max = Math.max(1, ...rows.map(r => Math.max(r.sub, r.ok + r.rej)));
+  const h = v => (Ht - T - B) * v / max, base = Ht - B;
+  return `<svg class="lc" viewBox="0 0 ${Wd} ${Ht}" role="img" aria-label="Weekly submissions and ER returns">
+    <line x1="${L}" x2="${Wd - R}" y1="${base}" y2="${base}" class="gl"/><text x="${L - 6}" y="${T + 8}" text-anchor="end">${max}</text>
+    ${rows.map((r, i) => { const x0 = L + i * bw + bw * .12, w2 = bw * .36; return `<rect x="${x0}" y="${base - h(r.sub)}" width="${w2}" height="${h(r.sub)}" fill="#2a6fdb"><title>${fmtS(r.w)}: ${r.sub} issued</title></rect>
+      <rect x="${x0 + w2 + 1}" y="${base - h(r.ok)}" width="${w2}" height="${h(r.ok)}" fill="#2e9e5b"><title>${fmtS(r.w)}: ${r.ok} Code 1/2</title></rect>
+      <rect x="${x0 + w2 + 1}" y="${base - h(r.ok) - h(r.rej)}" width="${w2}" height="${h(r.rej)}" fill="#ff7a1a"><title>${fmtS(r.w)}: ${r.rej} Code 3</title></rect>`; }).join('')}
+    ${[0, Math.floor((n - 1) / 2), n - 1].map(i => `<text x="${L + i * bw + bw / 2}" y="${Ht - 6}" text-anchor="middle">${fmtS(rows[i].w)}</text>`).join('')}
+  </svg><div class="legend rl"><span><span class="dot" style="background:#2a6fdb"></span>Documents issued to the ER</span><span><span class="dot" style="background:#2e9e5b"></span>Returned Code 1 or 2</span><span><span class="dot" style="background:#ff7a1a"></span>Returned Code 3</span></div>`;
+}
+const dlt = (v, good) => { if (!v) return '<small class="dz">±0</small>'; const ok = good === 'up' ? v > 0 : v < 0; return `<small class="${ok ? 'dg' : 'db'}">${v > 0 ? '▲' : '▼'}${Math.abs(v)}</small>`; };
+function trendText(H) {
+  const n = H.length, a = H[n - 1], b = H[n - 2], k4 = H.slice(-4), p4 = H.slice(-8, -4);
+  const sum = (r, f) => r.reduce((s, x) => s + x[f], 0);
+  const acc4 = sum(k4, 'ok'), accP = sum(p4, 'ok'), sub4 = sum(k4, 'sub'), rej4 = sum(k4, 'rej');
+  const quiet = H.slice(-8).filter(r => !r.sub).length;
+  const best = H.slice(-8).reduce((m, r) => r.ok > m.ok ? r : m, H[Math.max(0, n - 8)]);
+  const dir = !p4.length ? '' : acc4 > accP * 1.3 ? `faster than the 4 weeks before (${accP})` : acc4 < accP * 0.7 ? `slower than the 4 weeks before (${accP})` : `about the same as the 4 weeks before (${accP})`;
+  return { acc4, accP, sub4, rej4, quiet, best, dir, a, b,
+    lines: [
+      `Week ending ${fmtD(a.w)} compared with the week before: accepted ${a.acc - b.acc >= 0 ? '+' : ''}${a.acc - b.acc}, Code 3 ${a.c3 - b.c3 >= 0 ? '+' : ''}${a.c3 - b.c3}, with the ER ${a.er - b.er >= 0 ? '+' : ''}${a.er - b.er}, not submitted ${a.ns - b.ns >= 0 ? '+' : ''}${a.ns - b.ns}. ${a.moved.length} deliverable${a.moved.length === 1 ? '' : 's'} changed status.`,
+      `In the last 4 weeks, ${sub4} document issues went to the ER and ${acc4 + rej4} came back: ${acc4} at Code 1 or 2 and ${rej4} at Code 3${acc4 + rej4 ? ` (${pct(rej4, acc4 + rej4)}% rejected)` : ''}.`,
+      dir ? `Acceptances in the last 4 weeks (${acc4}) are ${dir}.` : '',
+      `Best recent week: ${fmtD(best.w)}, with ${best.ok} document${best.ok === 1 ? '' : 's'} accepted.`,
+      quiet ? `${quiet} of the last ${Math.min(8, n)} weeks had no new document issued to the ER at all.` : `A document went to the ER in every one of the last ${Math.min(8, n)} weeks.`,
+      `Accepted deliverables went from ${H[0].acc} (week ending ${fmtD(H[0].w)}) to ${a.acc} now; deliverables with nothing submitted went from ${H[0].ns} to ${a.ns}.`
+    ].filter(Boolean) };
+}
+
+/* ---------- Forecast: when the current stage can be closed, and what delays cost ---------- */
+const uniqDocs = pool => { const m = new Map(); pool.forEach(d => realDocs(d).forEach(x => m.set(x.no, x))); return [...m.values()]; };
+const median = a => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+function fcStats(docs) {
+  const accD = docs.filter(x => /^Code [12]$/.test(x.c));
+  const rounds = accD.length ? accD.reduce((s, x) => s + revs(x).length, 0) / accD.length : null;
+  const gaps = docs.flatMap(x => revs(x).slice(1).map((e, j) => dBetween(revs(x)[j][1], e[1]))).filter(v => v > 0);
+  const coded = docs.flatMap(x => revs(x).filter(e => /^Code [123]$/.test(e[2])));
+  return { rounds, cycle: median(gaps), p3: coded.length ? coded.filter(e => e[2] === 'Code 3').length / coded.length : null, nAcc: accD.length, nGap: gaps.length };
+}
+const stK = d => { const s = stOf(d); return NOTSENT.has(s) ? 'ns' : s === 'Comments to address' ? 'c3' : 'er'; };
+function forecast(pool, H) {
+  const all = fcStats(uniqDocs(DATA));
+  return [...new Set(pool.map(d => d.pkg))].map(p => {
+    const s = CUR[p], nx = s + 1 < STAGES.length ? s + 1 : null, g = pool.filter(d => d.pkg === p);
+    const need = g.filter(d => stOf(d) !== 'Not applicable' && d.st.some((v, i) => (i <= s && (v === 'O' || v === 'O/U')) || (i === s && v === 'U')));
+    const back = need.filter(d => !OK.has(stOf(d)));
+    const own = fcStats(uniqDocs(g));
+    const rounds = own.nAcc >= 5 ? own.rounds : all.rounds || 2, cycle = own.nGap >= 5 ? own.cycle : all.cycle || 60, p3 = own.p3 ?? all.p3 ?? 0.5;
+    const E = { ns: PREP_D + Math.round(rounds * cycle), er: Math.round(cycle / 2 + p3 * cycle * Math.max(1, rounds - 1)), c3: Math.round(Math.max(1, rounds - 1) * cycle) };
+    const last8 = H.slice(-8), wk = Math.max(1, last8.length - (H.length > 8 ? 0 : 1));
+    const gained = last8.reduce((n, r) => n + r.moved.filter(m => m.d.pkg === p && m.b === 'acc').length, 0);
+    const pace = gained / wk;
+    const t0 = today();
+    const items = back.map(d => { const k = stK(d); const plan = ed(d.id).plan; const start = k === 'ns' && plan && plan > t0 ? plan : t0; const extra = k === 'ns' && plan && plan > t0 ? E.ns - PREP_D : E[k]; return { d, k, eta: addD(start, extra) }; }).sort((a, b) => b.eta.localeCompare(a.eta));
+    const itemMax = items.length ? items[0].eta : null;
+    const paceDate = pace > 0 ? addD(t0, Math.ceil(back.length / pace) * 7) : null;
+    const fc = !back.length ? t0 : pace > 0 ? [itemMax, paceDate].sort()[1] : null;
+    const tgt = TGT[p] || '', slip = fc && tgt ? dBetween(tgt, fc) : null;
+    const scen = [0, 2, 4, 8].map(w => { const im = items.map(x => x.k === 'ns' ? addD(x.eta, 7 * w) : x.eta).sort().pop(); const f = !back.length ? t0 : pace > 0 ? [im, paceDate].sort()[1] : null; return { w, f, slip: f && tgt ? dBetween(tgt, f) : null }; });
+    const wksToT = tgt ? Math.max(0, dBetween(t0, tgt) / 7) : null, needPace = tgt && back.length ? (wksToT > 0 ? back.length / wksToT : Infinity) : null;
+    const nextFirst = nx == null ? [] : g.filter(d => (d.st[nx] === 'O' || d.st[nx] === 'O/U') && !OK.has(stOf(d)));
+    const nextUpd = nx == null ? [] : g.filter(d => d.st[nx] === 'U');
+    const indep = back.filter(d => indOf(d)[0] !== 'None');
+    const cnt = { ns: back.filter(d => stK(d) === 'ns').length, er: back.filter(d => stK(d) === 'er').length, c3: back.filter(d => stK(d) === 'c3').length };
+    return { p, s, nx, need, back, cnt, rounds, cycle, p3, E, pace, gained, wk, items, itemMax, paceDate, fc, tgt, slip, scen, needPace, nextFirst, nextUpd, indep };
+  });
+}
+function burnChart(f) {
+  const Wd = 480, Ht = 210, L = 30, R = 12, T = 12, B = 24, b0 = f.back.length;
+  const wks = Math.min(78, Math.max(8, f.pace > 0 ? Math.ceil(b0 / f.pace) + 2 : 26, f.tgt ? Math.ceil(dBetween(today(), f.tgt) / 7) + 2 : 0, f.fc ? Math.ceil(dBetween(today(), f.fc) / 7) + 2 : 0));
+  const fw = f.fc ? dBetween(today(), f.fc) / 7 : null;
+  const x = w => L + w * (Wd - L - R) / wks, y = v => T + (Ht - T - B) * (1 - v / Math.max(1, b0));
+  const t0 = today(), open = w => { const t = addD(t0, Math.round(w * 7)); const byItem = f.items.filter(o => o.eta > t).length; return f.pace > 0 ? Math.max(byItem, Math.ceil(b0 - f.pace * w)) : b0; };
+  const pts = Array.from({ length: wks + 1 }, (_, w) => `${x(w).toFixed(1)},${y(Math.max(0, open(w))).toFixed(1)}`).join(' ');
+  const tw = f.tgt ? dBetween(today(), f.tgt) / 7 : null;
+  return `<svg class="lc" viewBox="0 0 ${Wd} ${Ht}" role="img" aria-label="Projected backlog">
+    <line x1="${L}" x2="${Wd - R}" y1="${y(0)}" y2="${y(0)}" class="gl"/><text x="${L - 6}" y="${y(b0) + 4}" text-anchor="end">${b0}</text><text x="${L - 6}" y="${y(0) + 4}" text-anchor="end">0</text>
+    <polyline fill="none" stroke="#e5383b" stroke-width="3" stroke-linejoin="round" points="${pts}"/>
+    ${tw != null && tw > 0 ? `<polyline fill="none" stroke="#2e9e5b" stroke-width="2.5" stroke-dasharray="6 5" points="${x(0)},${y(b0)} ${x(Math.min(tw, wks))},${y(Math.max(0, b0 - b0 * Math.min(tw, wks) / tw))}"/>` : ''}
+    ${tw != null && tw >= 0 && tw <= wks ? `<line x1="${x(tw)}" x2="${x(tw)}" y1="${T}" y2="${y(0)}" stroke="var(--ink)" stroke-dasharray="3 4"/><text x="${x(tw) + 4}" y="${T + 10}">Target ${fmtS(f.tgt)}</text>` : ''}
+    ${fw != null && fw <= wks ? `<line x1="${x(fw)}" x2="${x(fw)}" y1="${T}" y2="${y(0)}" stroke="#e5383b" stroke-width="2"/><text x="${x(fw) - 4}" y="${T + 24}" text-anchor="end" fill="#e5383b" font-weight="700">Forecast ${fmtS(f.fc)}</text>` : ''}
+    <text x="${x(0)}" y="${Ht - 6}">Today</text><text x="${x(wks)}" y="${Ht - 6}" text-anchor="end">+${wks} weeks</text>
+  </svg><div class="legend rl"><span><span class="dot" style="background:#e5383b"></span>Open items expected (recent pace and review time)</span>${f.tgt ? '<span><span class="dot" style="background:#2e9e5b"></span>Path needed to meet the target</span>' : ''}</div>`;
+}
+function weekSec(H) {
+  if (H.length < 2) return `<section class="rp"><h3>Week-by-week comparison</h3><p class="count">Not enough register history for this scope yet.</p></section>`;
+  const T = trendText(H), n = H.length, rows = H.map((r, i) => ({ r, p: H[i - 1] })).slice(-8).reverse();
+  const tb = `<div class="scroll"><table class="at wk"><thead><tr><th>Week ending</th><th>Accepted</th><th>Code 3</th><th>With ER</th><th>Not submitted</th><th>Issued</th><th>Back Code 1/2</th><th>Back Code 3</th></tr></thead><tbody>${rows.map(({ r, p }, i) => `<tr class="${i ? '' : 'cur'}"><td>${fmtD(r.w)}${i ? '' : ' <small>latest</small>'}</td><td>${r.acc} ${p ? dlt(r.acc - p.acc, 'up') : ''}</td><td>${r.c3} ${p ? dlt(r.c3 - p.c3, 'down') : ''}</td><td>${r.er} ${p ? dlt(r.er - p.er) : ''}</td><td>${r.ns} ${p ? dlt(r.ns - p.ns, 'down') : ''}</td><td>${r.sub}</td><td>${r.ok}</td><td>${r.rej}</td></tr>`).join('')}</tbody></table></div>`;
+  const mv = T.a.moved;
+  const mvl = mv.length ? `<ul class="chl">${mv.slice(0, 12).map(m => `<li class="code ${m.b === 'c3' || m.b === 'ns' ? 'bad' : ''}"><button class="lnk" data-open="${esc(m.d.id)}">${esc(m.d.id)}</button> ${esc(m.d.name)}<small>${esc(m.d.pkg)} · ${HL[m.a]} → <b>${HL[m.b]}</b></small></li>`).join('')}</ul>${mv.length > 12 ? `<p class="count">…and ${mv.length - 12} more.</p>` : ''}` : '<p class="count">No deliverable changed status in the latest week.</p>';
+  return `<section class="rp"><h3>Week-by-week comparison</h3>
+    <p class="what"><b>What this shows.</b> The state of every deliverable at the end of each week (Friday), rebuilt from the revision dates in the document register. Arrows compare each week with the week before: green is better, red is worse. "Issued" counts document issues sent to the ER that week; "Back" counts ER returns.</p>
+    ${tb}
+    <h4>Trend over the last ${n} weeks</h4>${lineChart(H, [['acc', 'accepted', '#2e9e5b'], ['er', 'with ER', '#8a63d2'], ['c3', 'Code 3', '#ff7a1a'], ['ns', 'not sent', '#9aa8b8']])}
+    <h4>Weekly flow of documents</h4>${weekBars(H)}
+    <h4>Detailed analysis</h4><ul class="rl2">${T.lines.map(l => `<li>${l}</li>`).join('')}</ul>
+    <h4>What moved in the latest week (${fmtD(T.a.w)})</h4>${mvl}
+    <p class="means"><b>What it means.</b> ${T.acc4 === 0 ? 'Nothing was accepted in the last 4 weeks, so the backlog is not shrinking. ' : `About ${(T.acc4 / 4).toFixed(1)} documents a week are being accepted. `}${T.a.ns > 0 ? `${T.a.ns} deliverables still have nothing in the register; they set the pace of the forecast below. ` : ''}The ER's code date is not in the register, so a return is assumed about ${REVIEW_D} days after submission, or earlier if the next revision came sooner. Statuses you set yourself are not included here.</p></section>`;
+}
+function fcBlock(f) {
+  const S = STAGE_FULL[f.s], N = f.nx != null ? STAGE_FULL[f.nx] : null;
+  const wk = d => (d / 7).toFixed(d < 70 ? 1 : 0);
+  const status = !f.back.length ? `<p class="okl"><b>All ${f.need.length} deliverables needed for ${esc(S)} are at Code 1 or 2.</b></p>`
+    : f.fc == null ? `<p class="due"><b>Cannot forecast a finish date.</b> No ${esc(f.p)} deliverable reached Code 1 or 2 in the last ${f.wk} weeks, so at the current pace the ${f.back.length} open items would never close.</p>`
+    : `<p class="${f.slip > 0 ? 'due' : 'okl'}"><b>Forecast: ${esc(S)} items cleared by about ${fmtD(f.fc)}</b>${f.tgt ? (f.slip > 0 ? `, <b>${Math.ceil(f.slip / 7)} weeks after the target</b> of ${fmtD(f.tgt)}.` : `, ${Math.floor(-f.slip / 7)} weeks before the target of ${fmtD(f.tgt)}.`) : '. Set a target gate date above to measure slippage.'}</p>`;
+  const cons = [];
+  if (f.back.length) cons.push(`<b>Stage gate${N ? ` into ${esc(N)}` : ''}.</b> ${f.back.length} of ${f.need.length} deliverables needed for ${esc(S)} are not yet at Code 1 or 2 (${f.cnt.ns} not submitted, ${f.cnt.er} with the ER, ${f.cnt.c3} at Code 3). A gate needs at least Code 2 on each required item, so ${N ? `moving into ${esc(N)}` : 'closing the stage'} is held up until these close.`);
+  if (N && (f.nextFirst.length || f.nextUpd.length)) cons.push(`<b>Work piles up in the next stage.</b> ${esc(N)} adds ${f.nextFirst.length} new first issues and ${f.nextUpd.length} updates. Anything still open from ${esc(S)} is carried on top, so the team would face about ${f.back.length + f.nextFirst.length + f.nextUpd.length} submissions${f.pace > 0 ? `, roughly ${Math.ceil((f.back.length + f.nextFirst.length + f.nextUpd.length) / f.pace)} weeks of work at the recent pace` : ''}.`);
+  cons.push(`<b>Each delay costs more than the delay itself.</b> On recent history a document needs on average ${f.rounds.toFixed(1)} issues to be accepted, about ${f.cycle} days apart. So a first submission made today is expected at Code 1 or 2 around ${fmtD(addD(today(), f.E.ns - PREP_D))}; every week it slips moves that date by a week, and every extra Code 3 round adds about ${wk(f.cycle)} weeks.`);
+  if (f.indep.length) cons.push(`<b>Independent assessment is held up.</b> ${f.indep.length} open item${f.indep.length > 1 ? 's need' : ' needs'} an independent assessor (ISA, ICSA or software assessor). Their reports and certificates for the next stage cannot be issued until these are accepted.`);
+  if (f.needPace) { const by = addD(f.tgt, -(f.E.ns - PREP_D)), late = f.cnt.ns && by < today();
+    cons.push(isFinite(f.needPace) ? `<b>What it takes to meet the target.</b> About ${f.needPace.toFixed(1)} deliverables must reach Code 1 or 2 every week, against ${f.pace.toFixed(1)} a week recently${f.pace > 0 && f.needPace > f.pace ? ` (${(f.needPace / f.pace).toFixed(1)} times the current pace)` : ''}.${f.cnt.ns ? ` The bigger limit is review time: with ${f.rounds.toFixed(1)} rounds of about ${f.cycle} days, the ${f.cnt.ns} items not yet submitted had to go to the ER by ${fmtD(by)}${late ? ', which has already passed, so they can only meet the target if the ER reviews faster or accepts them first time' : ''}.` : ''}` : `<b>The target date has passed</b> with ${f.back.length} items still open.`); }
+  const scen = `<div class="scroll"><table class="at"><thead><tr><th>If first submissions slip by</th><th>Stage items cleared by</th>${f.tgt ? '<th>Against target</th>' : ''}</tr></thead><tbody>${f.scen.map(x => `<tr class="${x.slip > 0 ? 'late' : ''}"><td>${x.w ? x.w + ' weeks' : 'No further slip'}</td><td>${x.f ? fmtD(x.f) : 'Cannot forecast'}</td>${f.tgt ? `<td>${x.slip == null ? '–' : x.slip > 0 ? `<b class="flag late">${Math.ceil(x.slip / 7)} weeks late</b>` : 'On time'}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
+  const KL = { ns: 'Not submitted', er: 'With the ER', c3: 'Code 3' };
+  const tbl = f.items.length ? `<h4>The ${Math.min(10, f.items.length)} items expected to close last</h4><div class="scroll"><table class="at"><thead><tr><th>ID</th><th>Deliverable</th><th>Now</th><th>Expected Code 1/2</th></tr></thead><tbody>${f.items.slice(0, 10).map(x => { const late = f.tgt && x.eta > f.tgt; return `<tr class="${late ? 'late' : ''}"><td><button class="lnk" data-open="${esc(x.d.id)}">${esc(x.d.id)}</button></td><td>${esc(x.d.name)}<small>${esc(ro(x.d).disc || x.d.type)}<span class="mst"> · ${KL[x.k]}</span></small></td><td>${KL[x.k]}</td><td>${late ? `<b class="flag late">${fmtD(x.eta)}</b>` : fmtD(x.eta)}</td></tr>`; }).join('')}</tbody></table></div>` : '';
+  return `<article class="rp fcp"><h3>${esc(f.p)}: from ${esc(S)}${N ? ` to ${esc(N)}` : ''}</h3>${status}
+    ${f.back.length ? `<h4>Open items if nothing changes</h4>${burnChart(f)}` : ''}
+    <h4>Consequences of the current delays</h4><ul class="rl2">${cons.map(c => `<li>${c}</li>`).join('')}</ul>
+    ${f.back.length ? `<h4>What further slippage would do</h4>${scen}` : ''}${tbl}
+    <p class="means"><b>How the forecast works.</b> Recent pace is the number of ${esc(f.p)} deliverables that reached Code 1 or 2 in the last ${f.wk} weeks (${f.gained}), per week. Each open item is also given an expected date from its state: not submitted ${f.E.ns} days (${PREP_D} days to prepare, or its planned date, plus ${f.rounds.toFixed(1)} review rounds of ${f.cycle} days), with the ER ${f.E.er} days, at Code 3 ${f.E.c3} days. The forecast is the later of the two. These are estimates from the register history, not commitments.</p></article>`;
+}
 
 function analyse(pool) {
   const c = counts(pool), n = pool.length || 1;
@@ -245,6 +421,11 @@ function concerns(A, pool) {
   const ind = A.indep.filter(d => !DONE.has(stOf(d))).length;
   if (ind) add('Medium', `${ind} deliverables need an independent assessor and are not yet submitted`, `ISA, ICSA, independent software assessor or third-party involvement.`, 'Independent assessment has long lead times and can hold up acceptance at the end.', 'Confirm the assessors are appointed and their programme matches these items.', 'HOD SA & RM', 'This month');
   if (GATE && (F.pkg === 'All' || F.pkg === 'CMC1')) { const wl = GATE.wps.map((w, i) => { const r = gcount(i); return { w, r, p: pct(r.c['Code 1'] + r.c['Code 2'], r.req) }; }).sort((a, b) => a.p - b.p); const red = wl.filter(x => x.p < 50); if (red.length) add('High', `CMC1 gate: ${red.length} of ${wl.length} work packages have less than half their gate items at Code 1 or 2`, `Worst: ${red.slice(0, 3).map(x => `${x.w.id} ${x.p}% (${x.r.c['Code 3']} at Code 3)`).join('; ')}.`, 'A stage gate needs at least Code 2 on every required item (STC GS G17.1.6.12 sets the same rule), so these work packages cannot pass yet.', `Run a focused resubmission plan for ${red.slice(0, 3).map(x => x.w.id).join(', ')} with their consultants (${[...new Set(red.slice(0, 3).flatMap(x => x.w.by.split(', ')))].join(', ')}).`, 'SAM, work package consultants', 'Before the gate'); }
+  (A.FC || []).forEach(f => { const N = f.nx != null ? STAGE_FULL[f.nx] : 'the next stage';
+    if (f.back.length && f.fc == null) add('High', `${f.p}: no deliverable reached Code 1 or 2 in the last ${f.wk} weeks, so the current stage cannot be forecast to close`, `${f.back.length} items needed for ${STAGE_FULL[f.s]} are still open.`, `At zero pace the move into ${N} has no finish date, and the next stage's ${f.nextFirst.length + f.nextUpd.length} submissions will stack on top.`, 'Agree a recovery plan with the ER: prioritise the gate-critical items, set planned dates and owners, and hold weekly review meetings until acceptances restart.', 'HOD SA & RM, SAM', 'This week');
+    else if (f.slip > 0) add('High', `Forecast: ${f.p} will be ready for ${N} about ${Math.ceil(f.slip / 7)} weeks after the target date`, `Forecast ${fmtD(f.fc)} against a target of ${fmtD(f.tgt)}; ${f.back.length} items still open; ${f.needPace && isFinite(f.needPace) ? `${f.needPace.toFixed(1)} acceptances a week needed against ${f.pace.toFixed(1)} now` : 'target already passed'}.`, 'Missing the gate delays the next design stage, piles its submissions on top of the carried-over ones and can delay independent assessment.', 'Focus first on items expected to close last (see the forecast section); fast-track ER reviews for gate-critical documents and add authoring resource where submissions have not started.', 'HOD SA & RM', 'Before the gate');
+    if (f.back.length && !f.tgt) add('Low', `No target gate date is set for ${f.p}`, 'The forecast can give a finish date but cannot say whether it is late.', 'Without a target the report cannot warn about slippage against the programme.', `Enter the planned date for the ${f.p} gate into ${N} in the box at the top of this report.`, 'SAM', 'This week'); });
+  if (A.H && A.H.length >= 8) { const k = A.H.slice(-4).reduce((n, r) => n + r.ok, 0), q = A.H.slice(-8, -4).reduce((n, r) => n + r.ok, 0); if (q >= 3 && k < q * 0.7) add('Medium', `Acceptances are slowing: ${k} in the last 4 weeks against ${q} in the 4 weeks before`, 'Counted from ER returns at Code 1 or 2 in the document register.', 'A falling acceptance rate pushes every forecast date later.', 'Check whether ER reviews or contractor resubmissions are the bottleneck and raise it at the next progress meeting.', 'SAM', 'Next progress meeting'); }
   if (regAge() > 7) add(regAge() > 14 ? 'High' : 'Medium', `The document register data is ${regAge()} days old`, `The newest entry in the register loaded in the app is from ${fmtD(regDate())}. The weekly upload is due every Friday.`, 'Statuses, review codes and the CMC1 gate figures in this report may be out of date, so some concerns could already be resolved or new ones missed.', 'Export the PML document register and upload it in the Register Upload tab, then reread this report.', 'SA document controller', 'This Friday');
   if (pct(A.touched, A.n) < 10) add('Low', 'Very few statuses have been updated in the app', `${A.touched} of ${A.n} deliverables have updates on this device; the rest use the document register status or "Not started".`, 'The report is only as good as the data. Some "not started" items may already be under way.', 'Ask each SAM to update their items, or restore the latest team backup before reading this report.', 'SAM', 'Before each report');
   const order = { High: 0, Medium: 1, Low: 2 };
@@ -255,7 +436,7 @@ function renderReport() {
   const el = $('#vRep');
   const pool = DATA.filter(d => F.pkg === 'All' || d.pkg === F.pkg);
   if (!pool.length) { el.innerHTML = '<div class="empty">Loading…</div>'; return; }
-  const A = analyse(pool), C = concerns(A, pool);
+  const A = analyse(pool); A.H = weekly(pool); A.FC = forecast(pool, A.H); const C = concerns(A, pool);
   const hi = C.filter(x => x.sev === 'High').length;
   const rag = hi >= 3 ? ['Red', '#e5383b', 'Serious concerns need management action now.'] : hi ? ['Amber', '#f4a300', 'Some concerns need action to stay on track.'] : ['Green', '#2e9e5b', 'On track; keep monitoring.'];
   const scope = F.pkg === 'All' ? 'All packages (CMC1 and STC)' : `Package ${F.pkg}`;
@@ -314,8 +495,10 @@ function renderReport() {
     <button class="btn p noprint" id="printRep">Print or save as PDF</button>
   </div>
   <div class="stagebox noprint"><b>Where is each package now?</b> <span class="count">Used to find first submissions that are behind. ${curSet() ? '' : '<b class="bh">Assumed values: please check.</b>'}</span>
-    ${['CMC1', 'STC'].map(p => `<label>${p}<select data-cur="${p}">${STAGE_FULL.map((s, i) => `<option value="${i}" ${CUR[p] === i ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>`).join('')}</div>
-  <p class="printonly count">Current design stage used: ${pkgs.map(p => `${esc(p)} ${esc(STAGE_FULL[CUR[p]])}`).join('; ')}.</p>
+    ${['CMC1', 'STC'].map(p => `<label>${p}<select data-cur="${p}">${STAGE_FULL.map((s, i) => `<option value="${i}" ${CUR[p] === i ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>`).join('')}
+    <span class="count" style="flex-basis:100%;margin:0">Target date to pass the gate into the next stage (from the programme). Used by the forecast.</span>
+    ${['CMC1', 'STC'].map(p => `<label>${p} target<input type="date" data-tgt="${p}" value="${esc(TGT[p] || '')}"></label>`).join('')}</div>
+  <p class="printonly count">Current design stage used: ${pkgs.map(p => `${esc(p)} ${esc(STAGE_FULL[CUR[p]])}${TGT[p] ? ` (target gate date ${esc(fmtD(TGT[p]))})` : ''}`).join('; ')}.</p>
 
   <section class="rp exec" style="--rag:${rag[1]}">
     <div class="ragc"><span>Overall</span><b>${rag[0]}</b><small>${rag[2]}</small></div>
@@ -332,6 +515,8 @@ function renderReport() {
       ${A.docs.length ? `<li>Of ${A.docs.length} documents found in the register, ${pct(A.ftr, A.docs.length)}% were accepted first time and ${pct(A.repeat, A.docs.length)}% were rejected two or more times.</li>` : ''}
       <li>${A.behind.length} first submissions are behind the current stage and ${A.late.length} are past their planned date.</li>
       ${weakest ? `<li>The weakest discipline is <b>${esc(weakest.ds)}</b>: ${weakest.a.acc} of ${weakest.g.length} accepted, ${weakest.a.noDoc.length} with no document found.</li>` : ''}
+      ${A.H.length >= 2 ? (() => { const T = trendText(A.H); return `<li>This week: ${T.a.acc - T.b.acc >= 0 ? '+' : ''}${T.a.acc - T.b.acc} accepted and ${T.a.c3 - T.b.c3 >= 0 ? '+' : ''}${T.a.c3 - T.b.c3} at Code 3 compared with last week. ${T.acc4} documents accepted in the last 4 weeks${T.dir ? `, ${T.dir}` : ''}.</li>`; })() : ''}
+      ${A.FC.map(f => `<li>${esc(f.p)} forecast: ${!f.back.length ? `all items for ${esc(STAGE_FULL[f.s])} are accepted` : f.fc == null ? `<b class="bh">cannot close ${esc(STAGE_FULL[f.s])}</b> at the current pace (no acceptances in ${f.wk} weeks)` : `${esc(STAGE_FULL[f.s])} items cleared by about <b>${fmtD(f.fc)}</b>${f.slip > 0 ? `, <b class="bh">${Math.ceil(f.slip / 7)} weeks late</b> against the target` : ''}`}.</li>`).join('')}
       <li>${C.length} concerns found, ${hi} of them high. The top actions are listed below.</li>
     </ul></div>
   </section>
@@ -343,6 +528,12 @@ function renderReport() {
 
   <section class="rp"><h3 class="ah">Needs attention now <span class="flag late">Flashing = overdue</span> <span class="flag behind">Amber = behind stage</span></h3>
     <p class="what"><b>What this shows.</b> Every deliverable that is past its planned date (flashing red) or whose first issue was due at or before the current stage with nothing submitted (bright amber). Tap an ID to open it.</p>${alerts}</section>
+
+  ${weekSec(A.H)}
+
+  <section class="rp"><h3>Forecast: what the delays mean for the next stage</h3>
+    <p class="what"><b>What this shows.</b> For each package, the deliverables needed to finish the current design stage, when they are likely to reach Code 1 or 2 at the recent pace, and what the delay does to the next stage. Rows in red are expected after the target date.</p>
+    <div class="fcg">${A.FC.map(fcBlock).join('')}</div></section>
 
   <div class="rgrid">
   ${block('r-pkg', 'Progress by package', 'Each bar is one package, split by status colour. The percentage is the share accepted (Code 1 or 2).', byPkg + legend, `Grey is work not yet visible in the register; orange is work returned for revision. The more green, the closer the package is to completing its SA deliverables.`)}
@@ -374,7 +565,10 @@ const upDot = () => { const b = $('#upDot'); if (b) b.hidden = !upDue(); };
 
 /* put the register's documents, statuses and gate codes into the loaded data */
 function applyReg() {
-  if (REG && DATA.length) DATA.forEach(d => { const r = REG.dl[d.id]; if (r) { d.docs = r.docs; d.regst = r.regst; } else { delete d.docs; d.regst = ''; } });
+  if (REG && DATA.length) {
+    const base = new Map(); DATA.forEach(d => (d.docs || []).forEach(x => x.hs && base.set(x.no, x.hs)));   // uploads made before v13 have no revision dates
+    DATA.forEach(d => { const r = REG.dl[d.id]; if (r) { d.docs = r.docs.map(x => x.hs || !base.has(x.no) ? x : { ...x, hs: base.get(x.no).filter(e => e[0] <= x.rev) }); d.regst = r.regst; } else { delete d.docs; d.regst = ''; } });
+  }
   if (REG && GATE) {
     GATE.items.forEach(it => GATE.wps.forEach((w, i) => {
       const c = it.codes[i]; if (!c) return;
@@ -777,7 +971,7 @@ function openMenu() {
     <button data-a="bak"><span>Back up my updates<small>Save a file to move updates to another phone or laptop</small></span></button>
     <button data-a="res"><span>Restore from backup<small>Load a backup file; matching deliverables are overwritten</small></span></button>
     <button data-a="wipe" style="color:#c4361b"><span>Clear all my updates<small>Returns every deliverable to Not started</small></span></button>
-    <p class="count" style="margin-top:14px">App version 12 (14 Dec 2026). Updates are saved on this device only. Register source: PML SA Deliverables Register v1.5 (CMC1 + STC), with statuses and document links from the PML document register (${esc(fmtD(regDate()))}), ${DATA.length} deliverables. Gate status: ${esc(GATE ? GATE.source : '')}.</p>
+    <p class="count" style="margin-top:14px">App version 13 (17 Dec 2026). Updates are saved on this device only. Register source: PML SA Deliverables Register v1.5 (CMC1 + STC), with statuses and document links from the PML document register (${esc(fmtD(regDate()))}), ${DATA.length} deliverables. Gate status: ${esc(GATE ? GATE.source : '')}.</p>
   </div>`;
   $('#menu').showModal();
 }
@@ -848,7 +1042,7 @@ document.addEventListener('dragover', ev => { const d = ev.target.closest && ev.
 document.addEventListener('dragleave', ev => { const d = ev.target.closest && ev.target.closest('#upDrop'); if (d) d.classList.remove('on'); });
 document.addEventListener('drop', ev => { const d = ev.target.closest && ev.target.closest('#upDrop'); if (!d) return; ev.preventDefault(); d.classList.remove('on'); const f = ev.dataTransfer.files[0]; if (f) readReg(f); });
 document.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.id === 'upDrop') { ev.preventDefault(); $('#regFile').click(); } });
-document.addEventListener('change', ev => { const t = ev.target.closest('[data-cur]'); if (!t) return; CUR[t.dataset.cur] = +t.value; try { localStorage.setItem(SKEY, JSON.stringify(CUR)); } catch (e) {} render(); });
+document.addEventListener('change', ev => { const tg = ev.target.closest('[data-tgt]'); if (tg) { if (tg.value) TGT[tg.dataset.tgt] = tg.value; else delete TGT[tg.dataset.tgt]; try { localStorage.setItem(TKEY, JSON.stringify(TGT)); } catch (e) {} return render(); } const t = ev.target.closest('[data-cur]'); if (!t) return; CUR[t.dataset.cur] = +t.value; try { localStorage.setItem(SKEY, JSON.stringify(CUR)); } catch (e) {} render(); });
 $('#sort').onchange = e => { sortBy = e.target.value; renderList(); };
 let qt; $('#q').oninput = e => { clearTimeout(qt); qt = setTimeout(() => { F.q = e.target.value.trim(); view === 'list' ? renderList() : view === 'gate' ? renderGate() : view === 'rep' ? renderReport() : view === 'up' ? renderUpload() : renderSum(); }, 120); };
 $('#file').onchange = e => { if (e.target.files[0]) restore(e.target.files[0]); e.target.value = ''; };

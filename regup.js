@@ -173,7 +173,7 @@ function mapRegister(rows, gateWps) {
     const info = L.type === 'MOM' || L.type === 'LST' || String(L.st).startsWith('Un-Restrained');
     docs.push({ no, t, pkg: pk, wp: pk === 'CMC1' ? wp(t) : '', gate: pk === 'CMC1' && !info ? k.gi : null,
       dls: pk === 'STC' ? k.s : pk === 'CMC1' ? k.c : [], rev: L.rev, st: L.st, c: gcode(L.st), d: L.d, first: F.d,
-      h: v.map(x => `R${x.rev} ${gcode(x.st)}`).join(' > '), info, by: L.by, ok: k.ok });
+      h: v.map(x => `R${x.rev} ${gcode(x.st)}`).join(' > '), hs: v.map(x => [x.rev, x.d, gcode(x.st)]), info, by: L.by, ok: k.ok });
   }
   docs.sort((a, b) => a.no.localeCompare(b.no));
   // per deliverable
@@ -185,7 +185,7 @@ function mapRegister(rows, gateWps) {
     const sub = arr.filter(o => !o.info);
     let regst = '';
     if (sub.length) { const w = sub.reduce((m, o) => (RANK[o.c] ?? 1) < (RANK[m.c] ?? 1) ? o : m); regst = APPST[w.c] || 'Submitted'; }
-    dl[id] = { regst, docs: arr.map(o => ({ no: o.no, t: o.t, wp: o.wp, rev: o.rev, st: o.st, c: o.info ? 'For information' : o.c, d: o.d, h: o.h, info: o.info })) };
+    dl[id] = { regst, docs: arr.map(o => ({ no: o.no, t: o.t, wp: o.wp, rev: o.rev, st: o.st, c: o.info ? 'For information' : o.c, d: o.d, h: o.h, hs: o.hs, info: o.info })) };
   }
   // per CMC1 gate cell (same as gate_cmp.py)
   const cells = {};

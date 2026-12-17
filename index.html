@@ -281,6 +281,19 @@ dd small{display:block;color:var(--mut);font-size:12px}
 .up-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 details.rp summary{cursor:pointer;font-weight:600}
 @media(prefers-reduced-motion:reduce){.tdot,.due{animation:none}}
+
+/* weekly comparison and forecast */
+.scroll{overflow-x:auto;max-width:100%}
+@media(max-width:640px){.at.wk{font-size:12px}.at.wk th,.at.wk td{padding:6px 4px}.at.wk td small{display:inline}}
+svg.lc{width:100%;max-width:720px;height:auto;display:block;font:12px Inter,sans-serif;fill:var(--mut)}
+svg.lc .gl{stroke:var(--line)}svg.lc .el{font-weight:700;font-size:12.5px}
+.dg{color:#2e9e5b;font-weight:700}.db{color:#e5383b;font-weight:700}.dz{color:var(--mut)}
+.at.wk td{white-space:nowrap}.at.wk tr.cur td{background:light-dark(#eef6fd,#0e2a44);font-weight:600}
+.okl{border:2px solid #2e9e5b;background:light-dark(#eefaf2,#0f2e1d);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+p.due{margin:0 0 10px}
+.fcg{display:grid;gap:12px}.fcp{margin:0}
+.stagebox input[type=date]{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:0 8px;font-size:15px}
+@media print{p.due{animation:none}}
 </style>
 </head>
 <body>
